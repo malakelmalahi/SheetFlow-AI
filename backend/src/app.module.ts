@@ -1,30 +1,20 @@
 import { Module } from '@nestjs/common';
-import { CsvService } from './csv/csv.service';
-import { DeduplicateOperation } from './operations/deduplicate.operation';
-import { DeleteColumnOperation } from './operations/delete-column.operation';
-import { FilterOperation } from './operations/filter.operation';
-import { OperationRegistry } from './operations/operation.registry';
-import { RenameColumnOperation } from './operations/rename-column.operation';
-import { SortOperation } from './operations/sort.operation';
-import { TrimOperation } from './operations/trim.operation';
-import { PlanValidatorService } from './planner/plan-validator.service';
-import { SessionService } from './sessions/session.service';
+import { ConfigModule } from '@nestjs/config';
+import { AiModule } from './ai/ai.module';
+import { CoreModule } from './core/core.module';
+import { DatabaseModule } from './database/database.module';
 import { SessionsController } from './sessions/sessions.controller';
+import { TemplatesModule } from './templates/templates.module';
 
 @Module({
-  controllers: [SessionsController],
-  providers: [
-    SessionService,
-    CsvService,
-    TrimOperation,
-    FilterOperation,
-    DeduplicateOperation,
-    SortOperation,
-    RenameColumnOperation,
-    DeleteColumnOperation,
-    OperationRegistry,
-    PlanValidatorService,
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    CoreModule,
+    DatabaseModule,
+    TemplatesModule,
+    AiModule,
   ],
-  exports: [SessionService, CsvService, OperationRegistry, PlanValidatorService],
+  controllers: [SessionsController],
+  exports: [CoreModule],
 })
 export class AppModule {}

@@ -6,6 +6,8 @@ export interface SheetFlowErrorPayload {
   stepIndex?: number;
   column?: string;
   offendingValues?: Array<{ rowIndex: number; value: string }>;
+  missingColumns?: string[];
+  availableColumns?: string[];
 }
 
 /**

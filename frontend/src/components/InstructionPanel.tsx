@@ -143,7 +143,7 @@ export function InstructionPanel({
       {clarificationQuestion && (
         <div
           role="status"
-          className="mt-4 flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950"
+          className="motion-panel-enter mt-4 flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950"
         >
           <HelpCircle
             className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
@@ -163,7 +163,7 @@ export function InstructionPanel({
       {unsupportedMessage && (
         <div
           role="alert"
-          className="mt-4 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3.5 text-xs text-red-950"
+          className="motion-panel-enter mt-4 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3.5 text-xs text-red-950"
         >
           <XCircle
             className="mt-0.5 h-4 w-4 shrink-0 text-red-700"
@@ -180,7 +180,7 @@ export function InstructionPanel({
       {isOutage && (
         <div
           role="alert"
-          className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950"
+          className="motion-panel-enter mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950"
         >
           <div className="flex items-start gap-2.5">
             <AlertTriangle

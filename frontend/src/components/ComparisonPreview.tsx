@@ -323,7 +323,7 @@ export function ComparisonPreview({
           </div>
 
           {viewMode === 'side_by_side' && (
-            <div className="grid gap-4 xl:grid-cols-2">
+            <div key="side_by_side" className="motion-tab-swap grid gap-4 xl:grid-cols-2">
               <div>
                 <div className="mb-2 flex items-center justify-between text-xs font-bold text-ink-secondary">
                   <span>{t.preview.beforeTab}</span>
@@ -358,19 +358,23 @@ export function ComparisonPreview({
           )}
 
           {viewMode === 'before' && (
-            <DataTable
-              headers={originalColumns}
-              rows={preview.beforeSample}
-              excludedRowIndices={excludedBeforeRows}
-            />
+            <div key="before" className="motion-tab-swap">
+              <DataTable
+                headers={originalColumns}
+                rows={preview.beforeSample}
+                excludedRowIndices={excludedBeforeRows}
+              />
+            </div>
           )}
 
           {viewMode === 'after' && (
-            <DataTable
-              headers={preview.columns}
-              rows={preview.afterSample}
-              modifiedCells={modifiedAfterCells}
-            />
+            <div key="after" className="motion-tab-swap">
+              <DataTable
+                headers={preview.columns}
+                rows={preview.afterSample}
+                modifiedCells={modifiedAfterCells}
+              />
+            </div>
           )}
         </div>
       ) : null}

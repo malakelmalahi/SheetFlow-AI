@@ -92,11 +92,12 @@ export default function OnboardingPage() {
           {/* Primary Column: Hero + Dropzone + Live Demo */}
           <div className="space-y-6 lg:col-span-7">
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 rounded-md border border-emeraldSignal-border bg-emeraldSignal-soft px-2.5 py-1 text-xs font-semibold text-emeraldSignal">
+              <div className="motion-stagger-1 inline-flex items-center gap-2 rounded-md border border-emeraldSignal-border bg-emeraldSignal-soft px-2.5 py-1 text-xs font-semibold text-emeraldSignal">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t.privacyBadge}</span>
               </div>
 
+              <div className="motion-stagger-2 space-y-3">
               <h1 className="max-w-2xl text-2xl font-bold leading-snug tracking-tight text-ink sm:text-3xl lg:text-[34px]">
                 {t.hero.headline}
               </h1>
@@ -104,10 +105,11 @@ export default function OnboardingPage() {
               <p className="max-w-xl text-sm leading-relaxed text-ink-secondary sm:text-base">
                 {t.hero.subheadline}
               </p>
+              </div>
             </div>
 
             {/* Interactive Dropzone */}
-            <div className="instrument-surface rounded-xl p-5 sm:p-6">
+            <div className="motion-stagger-3 instrument-surface rounded-xl p-5 sm:p-6">
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -226,7 +228,7 @@ export default function OnboardingPage() {
           </div>
 
           {/* Secondary Column: Schema-Only Privacy Architecture Card */}
-          <aside className="instrument-surface rounded-xl p-5 sm:p-6 lg:col-span-5">
+          <aside className="motion-stagger-4 instrument-surface rounded-xl p-5 sm:p-6 lg:col-span-5">
             <div className="flex items-center justify-between border-b border-line pb-3.5">
               <h2 className="text-sm font-bold text-ink">
                 {t.hero.architectureTitle}

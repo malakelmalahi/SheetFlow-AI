@@ -280,14 +280,14 @@ export default function WorkspaceStudioPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="save-template-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]"
+          className="motion-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowSaveModal(false);
           }}
         >
           <form
             onSubmit={submitSaveTemplate}
-            className="w-full max-w-md rounded-xl border border-line bg-surface p-5 shadow-xl"
+            className="motion-modal-enter w-full max-w-md rounded-xl border border-line bg-surface p-5 shadow-xl"
           >
             <div className="flex items-start justify-between gap-3">
               <div>

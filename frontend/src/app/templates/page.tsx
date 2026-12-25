@@ -150,7 +150,7 @@ export default function TemplatesLibraryPage() {
           {templates.map((tpl) => (
             <article
               key={tpl.id}
-              className="instrument-surface flex flex-col justify-between rounded-xl p-5"
+              className="motion-panel-enter instrument-surface flex flex-col justify-between rounded-xl p-5"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
@@ -254,14 +254,14 @@ export default function TemplatesLibraryPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="column-mapping-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]"
+          className="motion-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]"
           onClick={(e) => {
             if (e.target === e.currentTarget) setMappingState(null);
           }}
         >
           <form
             onSubmit={onConfirmMapping}
-            className="w-full max-w-lg rounded-xl border border-line bg-surface p-5 shadow-xl"
+            className="motion-modal-enter w-full max-w-lg rounded-xl border border-line bg-surface p-5 shadow-xl"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-2.5">

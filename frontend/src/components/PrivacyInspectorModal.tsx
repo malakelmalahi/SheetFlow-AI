@@ -50,12 +50,12 @@ export function PrivacyInspectorModal() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="privacy-inspector-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]"
+      className="motion-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]"
       onClick={(e) => {
         if (e.target === e.currentTarget) setShowPrivacyInspector(false);
       }}
     >
-      <div className="w-full max-w-2xl rounded-xl border border-line bg-surface p-6 shadow-xl">
+      <div className="motion-modal-enter w-full max-w-2xl rounded-xl border border-line bg-surface p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4 border-b border-line pb-4">
           <div className="flex items-start gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-emeraldSignal-border bg-emeraldSignal-soft text-emeraldSignal">

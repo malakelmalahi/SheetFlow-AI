@@ -132,19 +132,114 @@
       linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
     background-size: 28px 28px;
   }
-}
 
-/* Honor reduced motion preference */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  /* ── Better-Motion System ── */
+  .motion-backdrop-enter {
+    animation: sf-fade-in 200ms var(--ease-instrument) both;
   }
 
+  .motion-modal-enter {
+    animation: sf-fade-in 200ms var(--ease-instrument) both;
+  }
+
+  .motion-panel-enter {
+    animation: sf-fade-in 250ms var(--ease-instrument) both;
+  }
+
+  .motion-tab-swap {
+    animation: sf-fade-in 200ms var(--ease-instrument) both;
+  }
+
+  .motion-stagger-1,
+  .motion-stagger-2,
+  .motion-stagger-3,
+  .motion-stagger-4 {
+    animation: sf-fade-in 300ms var(--ease-instrument) both;
+  }
+}
+
+@keyframes sf-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sf-stagger-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes sf-modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes sf-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sf-tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Opt-in spatial & blur motion only when reduced motion is not requested */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-stagger-1 {
+    animation: sf-stagger-in 300ms var(--ease-instrument) 0ms both;
+  }
+  .motion-stagger-2 {
+    animation: sf-stagger-in 300ms var(--ease-instrument) 100ms both;
+  }
+  .motion-stagger-3 {
+    animation: sf-stagger-in 300ms var(--ease-instrument) 200ms both;
+  }
+  .motion-stagger-4 {
+    animation: sf-stagger-in 300ms var(--ease-instrument) 300ms both;
+  }
+  .motion-modal-enter {
+    animation: sf-modal-in 300ms var(--ease-instrument) both;
+  }
+  .motion-panel-enter {
+    animation: sf-panel-in 250ms var(--ease-instrument) both;
+  }
+  .motion-tab-swap {
+    animation: sf-tab-in 200ms var(--ease-instrument) both;
+  }
+}
+
+/* Honor reduced motion preference: keep opacity cross-fade, disable spatial transforms */
+@media (prefers-reduced-motion: reduce) {
   .instrument-btn:not(:disabled):active {
     transform: none;
   }

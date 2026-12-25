@@ -1,16 +1,18 @@
 # Project Progress — SheetFlow AI
 
-> **Document Status:** Updated from Original Project Analysis  
-> **Primary Sources:** All documentation in [README.md](../README.md) and `e:\SheetFlow AI\docs\`  
-> **Rule Compliance:** Reports actual observed progress only. Requirements and architecture are now populated from the confirmed project analysis; implementation has not started.
+> **Document Status:** MVP Complete & Deployed to Production  
+> **Primary Sources:** [sprint-1-guide.md](./sprint-1-guide.md), [sprint-2-guide.md](./sprint-2-guide.md), [sprint-3-guide.md](./sprint-3-guide.md), [sprint-4-guide.md](./sprint-4-guide.md), and [tasks.md](./tasks.md)  
+> **Rule Compliance:** Reports actual observed progress and verified test/deployment outcomes.
 
 ---
 
 ## 1. Project Status
 
-- **Overall Status:** **Requirements & Design Baseline Populated (Pre-Implementation)**
-- **Codebase Status:** **Not Started** — No application source code, dependencies, or automated tests exist yet.
-- **Specification Status:** Core product, MVP, target users, 6 operations, tech stack, database schema (`templates`), and 6 acceptance scenarios are confirmed from the original project analysis.
+- **Overall Status:** **MVP Complete & Live in Production (`Sprint 0`–`Sprint 4` Done)**
+- **Frontend (Vercel):** `https://sheetflow-ai-pi.vercel.app/` (`200 OK`)
+- **Backend (Render Free Tier):** `https://sheetflow-ai-backend.onrender.com` (CORS verified for Vercel origin)
+- **Database:** Neon PostgreSQL (`templates` table, SSL)
+- **AI Engine:** Google Gemini (`gemini-3.5-flash-lite`, 0% data rows transmitted)
 
 ---
 
@@ -18,81 +20,75 @@
 
 | File | Location | Current State |
 | :--- | :--- | :--- |
-| `README.md` | [README.md](../README.md) | Updated with confirmed stack, features, and full docs index |
-| `requirements.md` | [requirements.md](./requirements.md) | Updated with confirmed `F01`–`F07`, 6 ops, and NFRs |
-| `mvp.md` | [mvp.md](./mvp.md) | Updated with confirmed MVP scope & 6 acceptance criteria |
-| `architecture.md` | [architecture.md](./architecture.md) | Updated with Next.js + Tailwind, NestJS, LLM, PostgreSQL |
-| `database.md` | [database.md](./database.md) | Updated with PostgreSQL `templates` table schema |
-| `user-flow.md` | [user-flow.md](./user-flow.md) | Updated with main journey, template reuse, and error flows |
-| `ui-ux.md` | [ui-ux.md](./ui-ux.md) | Updated with RTL/LTR UI, 5-step flow, and accessibility rules |
-| `ai-engine.md` | [ai-engine.md](./ai-engine.md) | Updated with 0%-row boundary, JSON plan, and 6-op allowlist |
-| `security.md` | [security.md](./security.md) | Updated with confirmed privacy rules & threat model |
-| `tasks.md` | [tasks.md](./tasks.md) | Updated with MVP implementation & test tasks |
-| `testing.md` | [testing.md](./testing.md) | Updated with 18 unit tests & 6 core acceptance scenarios |
+| `README.md` | [README.md](../README.md) | Baseline documentation |
+| `requirements.md` | [requirements.md](./requirements.md) | Confirmed `F01`–`F07`, 6 operations, NFRs |
+| `mvp.md` | [mvp.md](./mvp.md) | Confirmed MVP scope & 6 acceptance criteria |
+| `architecture.md` | [architecture.md](./architecture.md) | Confirmed Next.js, NestJS, LLM, Neon PostgreSQL |
+| `database.md` | [database.md](./database.md) | Confirmed `templates` schema |
+| `api.md` | [api.md](./api.md) | Confirmed REST API contract (`API-01`) |
+| `user-flow.md` | [user-flow.md](./user-flow.md) | Confirmed MVP user flows |
+| `ui-ux.md` | [ui-ux.md](./ui-ux.md) | Confirmed RTL/LTR UI & accessibility rules |
+| `ai-engine.md` | [ai-engine.md](./ai-engine.md) | Confirmed 0%-row boundary & 6-op allowlist |
+| `security.md` | [security.md](./security.md) | Confirmed privacy rules & threat model |
+| `tasks.md` | [tasks.md](./tasks.md) | Updated — all MVP tasks checked off |
+| `testing.md` | [testing.md](./testing.md) | Test plan (`38/38` backend tests passing) |
+| `sprint-1-guide.md` | [sprint-1-guide.md](./sprint-1-guide.md) | Sprint 1 completion guide |
+| `sprint-2-guide.md` | [sprint-2-guide.md](./sprint-2-guide.md) | Sprint 2 completion guide |
+| `sprint-3-guide.md` | [sprint-3-guide.md](./sprint-3-guide.md) | Sprint 3 completion guide |
+| `sprint-4-guide.md` | [sprint-4-guide.md](./sprint-4-guide.md) | Sprint 4 completion & production deployment guide |
 | `progress.md` | [progress.md](./progress.md) | Updated (this file) |
-| `documentation-audit.md` | [documentation-audit.md](./documentation-audit.md) | Audit report (to be refreshed if needed) |
-
-- **Missing Documentation:** `api.md` has not been created yet (`API-01` in [tasks.md](./tasks.md#7-api-integration-tasks)).
 
 ---
 
 ## 3. Completed Development Tasks
 
-- **Completed:** **0** implementation/verification tasks in [tasks.md](./tasks.md).
-- No frontend, backend, database, AI, testing, or deployment code has been written yet.
+- **Completed:** All MVP tasks across **Phase 0 – Phase 5** (`FE-01`–`FE-07`, `BE-01`–`BE-04`, `DB-01`–`DB-02`, `AI-01`–`AI-03`, `FP-01`–`FP-07`, `API-01`–`API-02`, `SEC-01`–`SEC-04`, `TEST-01`–`TEST-04`, `DEP-01`–`DEP-02`) are complete.
+- **Automated Verification:**
+  - `backend/`: `npm run build` passed; `npm test` passed (**5/5 suites, 38/38 tests**).
+  - `frontend/`: `npm run lint` passed (0 errors/warnings); `npm run build` passed.
 
 ---
 
 ## 4. Current Phase
 
-- **Current Phase:** **Phase 0 — API Contract (`api.md`) & Final Technical Config** (`ARCH-OQ-01`–`03`, `DB-OQ-01`–`03`, `SEC-OQ-01`).
+- **Current Phase:** **MVP Released (Production Live)** — Ready for post-MVP enhancements if planned later.
 
 ---
 
 ## 5. Pending Tasks
 
-- Create `docs/api.md` (`API-01`).
-- Implement NestJS backend, CSV parser, session memory, and 6 operations (`BE-01`–`BE-04`, `FP-01`–`FP-07`).
-- Implement PostgreSQL `templates` table and compatibility checker (`DB-01`–`DB-02`).
-- Implement Language Model adapter (`AI-01`–`AI-03`).
-- Implement Next.js + Tailwind RTL/LTR workspace (`FE-01`–`FE-07`).
-- Execute 18 operation unit tests, 6 acceptance tests, and 3-second performance benchmark (`TEST-01`–`TEST-04`).
+- **MVP Tasks:** None remaining.
+- **Post-MVP (Out of Scope for MVP):** Tracked in [mvp.md](./mvp.md#10-future-improvements) (Excel/JSON, multi-file, Google Drive/Sheets, Undo/Redo, fuzzy deduplication, etc.).
 
 ---
 
 ## 6. Blockers
 
-| Blocker ID | Description | Impact |
-| :--- | :--- | :--- |
-| `BLK-01` | **Missing `api.md` (`API-01`):** REST API contract between Next.js and NestJS is not yet documented. | Blocks `API-02` frontend-backend integration. |
-| `BLK-02` | **Unconfirmed LLM Provider & Hosting (`ARCH-OQ-01`, `ARCH-OQ-03`):** Specific Language Model provider and hosting target not yet chosen. | Blocks `AI-01` and `DEP-01`. |
+- **None.**
 
 ---
 
-## 7. Known Issues
+## 7. Known Issues / Operational Notes
 
-- **No Code/Test Issues:** No application code or test runs exist yet.
-- **Open Research/Config Questions:** Listed in `requirements.md` (`OQ-01`–`05`), `architecture.md` (`ARCH-OQ-01`–`04`), `database.md` (`DB-OQ-01`–`03`), `ai-engine.md` (`AI-OQ-01`–`02`), and `security.md` (`SEC-OQ-01`–`02`).
+- **Render Free Tier Cold Start:** The free backend service sleeps after 15 minutes of inactivity; the first request after sleep takes ~30–50 seconds to wake up.
 
 ---
 
 ## 8. Important Decisions
 
-- **Tech Stack Confirmed:** Next.js + Tailwind CSS (Frontend), NestJS (Backend), Language Model (NLU only), PostgreSQL (`templates` persistence), Temporary Session Memory (CSV rows & previews).
-- **MVP Scope Confirmed:** Single CSV per session, 6 operations, step preview/editing, independent CSV export, saved templates (no LLM call on compatible reuse), single-user workspace.
-- **Privacy & Safety Confirmed:** 0% data rows sent to LLM; no AI-generated code execution; original CSV 100% immutable.
+- **Production Stack:** Next.js on Vercel + NestJS on Render (`CORS_ORIGIN` configured) + Neon PostgreSQL (`UUID` + `UNIQUE` template `name`) + Google Gemini (`gemini-3.5-flash-lite`, 0% data rows sent).
+- **Zero Cost:** Deployed entirely on free tiers.
 
 ---
 
 ## 9. Next Steps
 
-1. Create and approve `docs/api.md` (`API-01`).
-2. Confirm LLM provider (`ARCH-OQ-03`), max file size (`ARCH-OQ-02`), and hosting target (`ARCH-OQ-01`).
-3. Begin **Phase 1** implementation in [tasks.md](./tasks.md).
+1. Gather real-world user feedback against the research questions in [requirements.md](./requirements.md#12-open-questions) (`OQ-01`–`OQ-04`).
+2. Prioritize any post-MVP features from [mvp.md](./mvp.md#10-future-improvements) if needed for v2.
 
 ---
 
 ## 10. Last Updated
 
-- **Timestamp:** `2026-12-24T21:32:40+02:00`
+- **Timestamp:** `2026-12-25T17:44:50+02:00`
 - **Updated By:** Senior Technical Project Manager

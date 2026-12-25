@@ -1,446 +1,293 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ComparisonPreview } from '@/components/ComparisonPreview';
-import { CsvUploadPanel } from '@/components/CsvUploadPanel';
-import { ExportConfirmDialog } from '@/components/ExportConfirmDialog';
-import { HeaderBar } from '@/components/HeaderBar';
-import { InstructionPanel } from '@/components/InstructionPanel';
-import { StepEditor } from '@/components/StepEditor';
-import { TemplatesPanel } from '@/components/TemplatesPanel';
+import { ChangeEvent, DragEvent, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
-  ApiError,
-  applyTemplate,
-  createTemplate,
-  deleteSession,
-  exportCsv,
-  interpretInstruction,
-  listTemplates,
-  previewPlan,
-  uploadCsv,
-} from '@/lib/api-client';
-import { formatApiError, translations } from '@/lib/i18n';
-import {
-  Locale,
-  OperationStep,
-  PreviewResult,
-  SheetFlowApiErrorPayload,
-  TemplateRecord,
-  UploadSessionResponse,
-} from '@/lib/types';
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Cpu,
+  FileSpreadsheet,
+  Lock,
+  Play,
+  ShieldCheck,
+  Upload,
+} from 'lucide-react';
+import { SampleDatasetKey, useSheetFlow } from '@/context/SheetFlowContext';
 
-export default function WorkspacePage() {
-  const [locale, setLocale] = useState<Locale>('ar');
-  const t = translations[locale];
+export default function OnboardingPage() {
+  const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
 
-  // Session & Upload State (F01)
-  const [session, setSession] = useState<UploadSessionResponse | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const {
+    t,
+    locale,
+    session,
+    isUploading,
+    loadingSampleKey,
+    uploadError,
+    handleUploadFile,
+    loadSampleCsv,
+    setShowPrivacyInspector,
+  } = useSheetFlow();
 
-  // Instruction & AI State (F02)
-  const [instruction, setInstruction] = useState('');
-  const [isInterpreting, setIsInterpreting] = useState(false);
-  const [clarificationQuestion, setClarificationQuestion] = useState<string | null>(null);
-  const [unsupportedMessage, setUnsupportedMessage] = useState<string | null>(null);
-  const [isOutage, setIsOutage] = useState(false);
-  const [outageMessage, setOutageMessage] = useState<string | null>(null);
+  const DirectionalArrow = locale === 'ar' ? ArrowLeft : ArrowRight;
 
-  // Plan & Preview State (F03, F04, F05)
-  const [operations, setOperations] = useState<OperationStep[]>([]);
-  const [preview, setPreview] = useState<PreviewResult | null>(null);
-  const [isRecalculating, setIsRecalculating] = useState(false);
-  const [planError, setPlanError] = useState<SheetFlowApiErrorPayload | null>(null);
-
-  // Templates State (F07)
-  const [templates, setTemplates] = useState<TemplateRecord[]>([]);
-  const [isLoadingTemplates, setIsLoadingTemplates] = useState(false);
-  const [applyingTemplateId, setApplyingTemplateId] = useState<string | null>(null);
-  const [templateError, setTemplateError] = useState<string | null>(null);
-  const [templateSuccess, setTemplateSuccess] = useState<string | null>(null);
-  const [mappingState, setMappingState] = useState<{
-    template: TemplateRecord;
-    missingColumns: string[];
-    availableColumns: string[];
-  } | null>(null);
-
-  // Export State (F06)
-  const [isExporting, setIsExporting] = useState(false);
-  const [showConfirmEmpty, setShowConfirmEmpty] = useState(false);
-
-  // Sync HTML dir & lang attributes
-  useEffect(() => {
-    document.documentElement.lang = locale;
-    document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
-  }, [locale]);
-
-  const refreshTemplates = useCallback(async () => {
-    setIsLoadingTemplates(true);
-    setTemplateError(null);
-    try {
-      const data = await listTemplates();
-      setTemplates(data);
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setTemplateError(formatApiError(err.payload, locale));
-      }
-    } finally {
-      setIsLoadingTemplates(false);
-    }
-  }, [locale]);
-
-  useEffect(() => {
-    refreshTemplates();
-  }, [refreshTemplates]);
-
-  const runPreview = useCallback(
-    async (sessionId: string, ops: OperationStep[]) => {
-      if (ops.length === 0) {
-        setPreview(null);
-        setPlanError(null);
-        return;
-      }
-      setIsRecalculating(true);
-      setPlanError(null);
-      try {
-        const result = await previewPlan(sessionId, ops);
-        setPreview(result);
-      } catch (err) {
-        if (err instanceof ApiError) {
-          setPlanError(err.payload);
-        }
-      } finally {
-        setIsRecalculating(false);
-      }
-    },
-    [],
-  );
-
-  const handleUploadFile = async (file: File) => {
-    setIsUploading(true);
-    setUploadError(null);
-    try {
-      if (session?.sessionId) {
-        deleteSession(session.sessionId).catch(() => undefined);
-      }
-      const uploaded = await uploadCsv(file);
-      setSession(uploaded);
-      setOperations([]);
-      setPreview(null);
-      setPlanError(null);
-      setClarificationQuestion(null);
-      setUnsupportedMessage(null);
-      setIsOutage(false);
-      setOutageMessage(null);
-      setMappingState(null);
-      setTemplateError(null);
-      setTemplateSuccess(null);
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setUploadError(formatApiError(err.payload, locale));
-      }
-    } finally {
-      setIsUploading(false);
+  const onFileSelected = async (file?: File) => {
+    if (!file) return;
+    const ok = await handleUploadFile(file);
+    if (ok) {
+      router.push('/workspace');
     }
   };
 
-  const handleNewSession = async () => {
-    if (session?.sessionId) {
-      deleteSession(session.sessionId).catch(() => undefined);
-    }
-    setSession(null);
-    setUploadError(null);
-    setInstruction('');
-    setClarificationQuestion(null);
-    setUnsupportedMessage(null);
-    setIsOutage(false);
-    setOutageMessage(null);
-    setOperations([]);
-    setPreview(null);
-    setPlanError(null);
-    setMappingState(null);
-    setTemplateError(null);
-    setTemplateSuccess(null);
+  const onInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    onFileSelected(file);
+    e.target.value = '';
   };
 
-  const handleInterpret = async () => {
-    if (!session || !instruction.trim()) return;
-    setIsInterpreting(true);
-    setClarificationQuestion(null);
-    setUnsupportedMessage(null);
-    setIsOutage(false);
-    setOutageMessage(null);
-    setPlanError(null);
+  const onDrop = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    onFileSelected(file);
+  };
 
-    try {
-      const res = await interpretInstruction(session.sessionId, instruction.trim());
-      if (res.status === 'success') {
-        const normalized = res.operations.map((op) => ({
-          ...op,
-          enabled: op.enabled !== false,
-        }));
-        setOperations(normalized);
-        await runPreview(session.sessionId, normalized);
-      } else if (res.status === 'needs_clarification') {
-        setClarificationQuestion(res.question);
-      } else if (res.status === 'unsupported') {
-        setUnsupportedMessage(res.message);
-      }
-    } catch (err) {
-      if (err instanceof ApiError) {
-        if (err.status === 503 || err.payload.code === 'LLM_UNAVAILABLE') {
-          setIsOutage(true);
-          setOutageMessage(formatApiError(err.payload, locale));
-        } else {
-          setUnsupportedMessage(formatApiError(err.payload, locale));
-        }
-      }
-    } finally {
-      setIsInterpreting(false);
+  const onLoadDemo = async (sampleKey: SampleDatasetKey) => {
+    const ok = await loadSampleCsv(sampleKey);
+    if (ok) {
+      router.push('/workspace');
     }
   };
-
-  const handleUpdateOperations = async (nextOps: OperationStep[]) => {
-    setOperations(nextOps);
-    if (!session) return;
-    await runPreview(session.sessionId, nextOps);
-  };
-
-  const handleSaveTemplate = async (name: string): Promise<boolean> => {
-    const activeOps = operations.filter((op) => op.enabled !== false);
-    if (activeOps.length === 0) return false;
-
-    setTemplateError(null);
-    setTemplateSuccess(null);
-    try {
-      await createTemplate({ name, operations: activeOps });
-      setTemplateSuccess(t.templates.savedSuccess);
-      await refreshTemplates();
-      return true;
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setTemplateError(formatApiError(err.payload, locale));
-      }
-      return false;
-    }
-  };
-
-  const handleApplyTemplate = async (
-    template: TemplateRecord,
-    columnMapping?: Record<string, string>,
-  ) => {
-    if (!session) return;
-    setApplyingTemplateId(template.id);
-    setTemplateError(null);
-    setTemplateSuccess(null);
-    setPlanError(null);
-    setClarificationQuestion(null);
-    setUnsupportedMessage(null);
-
-    const mappedOps: OperationStep[] = template.operations_json.map((step) => {
-      const cloned: OperationStep = { ...step, enabled: step.enabled !== false };
-      if (
-        columnMapping &&
-        typeof cloned.column === 'string' &&
-        typeof columnMapping[cloned.column] === 'string'
-      ) {
-        cloned.column = columnMapping[cloned.column];
-      }
-      return cloned;
-    });
-
-    try {
-      const result = await applyTemplate(
-        template.id,
-        session.sessionId,
-        columnMapping,
-      );
-      setOperations(mappedOps);
-      setPreview(result);
-      setMappingState(null);
-    } catch (err) {
-      if (err instanceof ApiError) {
-        if (err.payload.code === 'COLUMN_MAPPING_REQUIRED') {
-          setMappingState({
-            template,
-            missingColumns: err.payload.missingColumns || [],
-            availableColumns:
-              err.payload.availableColumns ||
-              session.columns.map((c) => c.name),
-          });
-        } else if (err.status === 422) {
-          setOperations(mappedOps);
-          setPreview(null);
-          setPlanError(err.payload);
-          setMappingState(null);
-        } else {
-          setTemplateError(formatApiError(err.payload, locale));
-        }
-      }
-    } finally {
-      setApplyingTemplateId(null);
-    }
-  };
-
-  const triggerDownload = (blob: Blob, fileName: string) => {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  };
-
-  const handleExport = async (confirmEmpty = false) => {
-    if (!session) return;
-    setIsExporting(true);
-    try {
-      const { blob, fileName } = await exportCsv(
-        session.sessionId,
-        confirmEmpty,
-      );
-      triggerDownload(blob, fileName);
-      setShowConfirmEmpty(false);
-    } catch (err) {
-      if (err instanceof ApiError) {
-        if (err.payload.code === 'EMPTY_EXPORT_CONFIRMATION_REQUIRED') {
-          setShowConfirmEmpty(true);
-        } else {
-          setPlanError(err.payload);
-        }
-      }
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  const originalColumns = useMemo(
-    () => (session ? session.columns.map((c) => c.name) : []),
-    [session],
-  );
-
-  const currentStep = useMemo(() => {
-    if (!session) return 1;
-    if (operations.length === 0) return 2;
-    if (planError || isRecalculating) return 3;
-    if (preview?.valid) return 5;
-    return 4;
-  }, [session, operations.length, planError, isRecalculating, preview]);
-
-  const canSaveTemplate =
-    Boolean(session) &&
-    operations.some((op) => op.enabled !== false) &&
-    !planError;
-
-  const canExport =
-    Boolean(session) &&
-    Boolean(preview?.valid) &&
-    !planError &&
-    !isRecalculating;
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <HeaderBar
-        locale={locale}
-        t={t}
-        currentStep={currentStep}
-        hasSession={Boolean(session)}
-        onToggleLocale={() => setLocale((prev) => (prev === 'ar' ? 'en' : 'ar'))}
-        onNewSession={handleNewSession}
-      />
-
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-        {/* Step 1: CSV Upload */}
-        <CsvUploadPanel
-          t={t}
-          session={session}
-          isUploading={isUploading}
-          uploadError={uploadError}
-          onUploadFile={handleUploadFile}
-        />
-
-        {/* Steps 2–5 become active once a CSV is uploaded */}
+    <div className="instrument-grid-bg min-h-[calc(100vh-110px)]">
+      <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:py-12">
+        {/* Active Session Resume Strip */}
         {session && (
-          <>
-            <div className="grid gap-6 lg:grid-cols-12">
-              <div className="space-y-6 lg:col-span-7">
-                {/* Step 2: Natural Language Instruction */}
-                <InstructionPanel
-                  t={t}
-                  instruction={instruction}
-                  onChangeInstruction={setInstruction}
-                  onSubmit={handleInterpret}
-                  isInterpreting={isInterpreting}
-                  clarificationQuestion={clarificationQuestion}
-                  unsupportedMessage={unsupportedMessage}
-                  isOutage={isOutage}
-                  outageMessage={outageMessage}
-                  onJumpToTemplates={() => {
-                    document
-                      .getElementById('templates-panel')
-                      ?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                />
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cobalt-border bg-cobalt-soft px-4 py-3">
+            <div className="flex items-center gap-2.5 text-xs font-semibold text-cobalt">
+              <FileSpreadsheet className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{t.hero.resumeBanner}</span>
+              <span className="font-mono font-bold">{session.fileName}</span>
+              <span className="rounded bg-white/80 px-2 py-0.5 font-mono text-[11px] tabular-nums">
+                {session.rowCount} × {session.columns.length}
+              </span>
+            </div>
+            <Link
+              href="/workspace"
+              className="instrument-btn inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-cobalt px-4 text-xs font-semibold text-white hover:bg-cobalt-hover"
+            >
+              <span>{t.hero.resumeBtn}</span>
+              <DirectionalArrow className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        )}
 
-                {/* Step 3: Step Editor */}
-                <StepEditor
-                  t={t}
-                  operations={operations}
-                  stepMetrics={preview?.steps || []}
-                  availableColumns={originalColumns}
-                  errorStepIndex={planError?.stepIndex}
-                  errorColumn={planError?.column}
-                  isRecalculating={isRecalculating}
-                  onUpdateOperations={handleUpdateOperations}
-                />
+        {/* Asymmetric Studio Grid */}
+        <div className="grid items-start gap-8 lg:grid-cols-12">
+          {/* Primary Column: Hero + Dropzone + Live Demo */}
+          <div className="space-y-6 lg:col-span-7">
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-md border border-emeraldSignal-border bg-emeraldSignal-soft px-2.5 py-1 text-xs font-semibold text-emeraldSignal">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.privacyBadge}</span>
               </div>
 
-              {/* Saved Templates Panel (F07) */}
-              <div className="lg:col-span-5">
-                <TemplatesPanel
-                  t={t}
-                  templates={templates}
-                  isLoadingTemplates={isLoadingTemplates}
-                  canSaveTemplate={canSaveTemplate}
-                  activeOperations={operations}
-                  availableColumns={originalColumns}
-                  applyingTemplateId={applyingTemplateId}
-                  mappingState={mappingState}
-                  templateError={templateError}
-                  templateSuccess={templateSuccess}
-                  onRefreshTemplates={refreshTemplates}
-                  onSaveTemplate={handleSaveTemplate}
-                  onApplyTemplate={handleApplyTemplate}
-                  onCancelMapping={() => setMappingState(null)}
-                />
-              </div>
+              <h1 className="max-w-2xl text-2xl font-bold leading-snug tracking-tight text-ink sm:text-3xl lg:text-[34px]">
+                {t.hero.headline}
+              </h1>
+
+              <p className="max-w-xl text-sm leading-relaxed text-ink-secondary sm:text-base">
+                {t.hero.subheadline}
+              </p>
             </div>
 
-            {/* Step 4: Before / After Comparison Preview */}
-            <ComparisonPreview
-              locale={locale}
-              t={t}
-              originalColumns={originalColumns}
-              preview={preview}
-              planError={planError}
-            />
+            {/* Interactive Dropzone */}
+            <div className="instrument-surface rounded-xl p-5 sm:p-6">
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={onDrop}
+                className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 text-center transition-colors ${
+                  isDragging
+                    ? 'border-cobalt bg-cobalt-soft'
+                    : 'border-line-strong bg-canvas/60 hover:border-cobalt/60'
+                }`}
+              >
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-lg border border-line bg-surface text-cobalt">
+                  <Upload className="h-5 w-5" aria-hidden="true" />
+                </div>
 
-            {/* Step 5: Independent CSV Export */}
-            <ExportConfirmDialog
-              t={t}
-              canExport={canExport}
-              isExporting={isExporting}
-              hasPlanError={Boolean(planError)}
-              showConfirmEmpty={showConfirmEmpty}
-              onExportClick={() => handleExport(false)}
-              onConfirmEmptyExport={() => handleExport(true)}
-              onCancelEmptyExport={() => setShowConfirmEmpty(false)}
-            />
-          </>
-        )}
-      </main>
+                <p className="text-sm font-semibold text-ink">
+                  {isUploading ? t.upload.uploading : t.upload.dropzoneTitle}
+                </p>
+                <p className="mt-1 text-xs text-ink-muted">
+                  {t.upload.dropzoneHint}
+                </p>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".csv,text/csv"
+                  onChange={onInputChange}
+                  className="hidden"
+                  aria-label={t.upload.chooseFile}
+                />
+
+                <button
+                  type="button"
+                  disabled={isUploading || loadingSampleKey !== null}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="instrument-btn mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-cobalt px-5 text-xs font-semibold text-white hover:bg-cobalt-hover disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Upload className="h-4 w-4" aria-hidden="true" />
+                  <span>
+                    {isUploading ? t.upload.uploading : t.upload.chooseFile}
+                  </span>
+                </button>
+              </div>
+
+              {uploadError && (
+                <div
+                  role="alert"
+                  className="mt-4 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-xs font-medium text-red-800"
+                >
+                  <AlertCircle
+                    className="mt-0.5 h-4 w-4 shrink-0 text-red-600"
+                    aria-hidden="true"
+                  />
+                  <span>{uploadError}</span>
+                </div>
+              )}
+
+              {/* One-Click Live Demo Section */}
+              <div className="mt-6 border-t border-line pt-5">
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="text-xs font-bold text-ink-secondary">
+                    {t.hero.demoTitle}
+                  </h2>
+                  <span dir="ltr" className="font-mono text-[11px] text-ink-muted">
+                    1-Click Hackathon Demo
+                  </span>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    disabled={isUploading || loadingSampleKey !== null}
+                    onClick={() => onLoadDemo('orders-sample')}
+                    className="instrument-btn flex min-h-[56px] items-start gap-3 rounded-lg border border-line bg-canvas p-3.5 text-start hover:border-cobalt hover:bg-cobalt-soft/40 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-cobalt text-white">
+                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="truncate text-xs font-bold text-ink">
+                        {loadingSampleKey === 'orders-sample'
+                          ? t.hero.demoLoading
+                          : t.hero.demoStandardLabel}
+                      </div>
+                      <div className="mt-0.5 text-[11px] leading-snug text-ink-muted">
+                        {t.hero.demoStandardDesc}
+                      </div>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isUploading || loadingSampleKey !== null}
+                    onClick={() => onLoadDemo('orders-renamed-sample')}
+                    className="instrument-btn flex min-h-[56px] items-start gap-3 rounded-lg border border-line bg-canvas p-3.5 text-start hover:border-cobalt hover:bg-cobalt-soft/40 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong bg-surface text-ink">
+                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="truncate text-xs font-bold text-ink">
+                        {loadingSampleKey === 'orders-renamed-sample'
+                          ? t.hero.demoLoading
+                          : t.hero.demoRenamedLabel}
+                      </div>
+                      <div className="mt-0.5 text-[11px] leading-snug text-ink-muted">
+                        {t.hero.demoRenamedDesc}
+                      </div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Secondary Column: Schema-Only Privacy Architecture Card */}
+          <aside className="instrument-surface rounded-xl p-5 sm:p-6 lg:col-span-5">
+            <div className="flex items-center justify-between border-b border-line pb-3.5">
+              <h2 className="text-sm font-bold text-ink">
+                {t.hero.architectureTitle}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowPrivacyInspector(true)}
+                className="instrument-btn min-h-[36px] rounded-md border border-emeraldSignal-border bg-emeraldSignal-soft px-2.5 text-[11px] font-semibold text-emeraldSignal hover:bg-emerald-100/80"
+              >
+                {t.privacyInspectorBtn}
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-4">
+              {/* Local Vault Box */}
+              <div className="rounded-lg border border-line bg-canvas p-4">
+                <div className="flex items-center gap-2 text-xs font-bold text-ink">
+                  <Lock className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
+                  <span>{t.hero.architectureLocalTitle}</span>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                  {t.hero.architectureLocalDesc}
+                </p>
+                <div
+                  dir="ltr"
+                  className="mt-3 rounded border border-line bg-surface p-2.5 font-mono text-[11px] text-ink-secondary"
+                >
+                  <div className="flex items-center justify-between border-b border-line pb-1 text-[10px] text-ink-muted">
+                    <span>order_id, customer_name, status, amount</span>
+                    <span className="text-red-700 font-semibold">NEVER SENT</span>
+                  </div>
+                  <div className="mt-1.5 text-ink-muted">
+                    00101, &quot;  أحمد علي  &quot;, مكتمل, 120
+                  </div>
+                </div>
+              </div>
+
+              {/* Schema-only AI Box */}
+              <div className="rounded-lg border border-emeraldSignal-border bg-emeraldSignal-soft/60 p-4">
+                <div className="flex items-center gap-2 text-xs font-bold text-emeraldSignal">
+                  <Cpu className="h-4 w-4" aria-hidden="true" />
+                  <span>{t.hero.architectureAiTitle}</span>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                  {t.hero.architectureAiDesc}
+                </p>
+                <pre
+                  dir="ltr"
+                  className="mt-3 overflow-x-auto rounded border border-slate-800 bg-slate-950 p-3 font-mono text-[11px] leading-relaxed text-emerald-300"
+                >{`{
+  "columns": [
+    { "name": "order_id", "inferredType": "text" },
+    { "name": "amount", "inferredType": "number" }
+  ],
+  "rowsSent": 0
+}`}</pre>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
     </div>
   );
 }

@@ -2,10 +2,150 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   SheetFlow AI — Precision Data Instrument Design System (3-Layer Tokens)
+   Layer 1: Primitive → Layer 2: Semantic → Layer 3: Component
+   ========================================================================== */
+
 :root {
   color-scheme: light;
+
+  /* ── Layer 1: Primitive Tokens ── */
+  --primitive-paper-50: #f7f8fa;
+  --primitive-paper-100: #eef1f6;
+  --primitive-white: #ffffff;
+  --primitive-ink-950: #0b1120;
+  --primitive-ink-900: #0f172a;
+  --primitive-ink-700: #334155;
+  --primitive-ink-500: #64748b;
+  --primitive-ink-300: #cbd5e1;
+  --primitive-ink-200: #e2e8f0;
+
+  --primitive-cobalt-700: #1d4ed8;
+  --primitive-cobalt-800: #1e40af;
+  --primitive-cobalt-100: #dbeafe;
+  --primitive-cobalt-50: #eff6ff;
+
+  --primitive-emerald-700: #047857;
+  --primitive-emerald-800: #065f46;
+  --primitive-emerald-100: #d1fae5;
+  --primitive-emerald-50: #ecfdf5;
+
+  --primitive-amber-700: #b45309;
+  --primitive-amber-100: #fef3c7;
+  --primitive-amber-50: #fffbeb;
+
+  --primitive-crimson-700: #b91c1c;
+  --primitive-crimson-100: #fee2e2;
+  --primitive-crimson-50: #fef2f2;
+
+  /* ── Layer 2: Semantic Tokens ── */
+  --bg-canvas: var(--primitive-paper-50);
+  --bg-surface: var(--primitive-white);
+  --bg-subtle: var(--primitive-paper-100);
+
+  --text-primary: var(--primitive-ink-900);
+  --text-secondary: var(--primitive-ink-700);
+  --text-muted: var(--primitive-ink-500);
+
+  --border-default: var(--primitive-ink-200);
+  --border-strong: var(--primitive-ink-300);
+
+  --accent-primary: var(--primitive-cobalt-700);
+  --accent-primary-hover: var(--primitive-cobalt-800);
+  --accent-primary-soft: var(--primitive-cobalt-50);
+  --accent-primary-border: var(--primitive-cobalt-100);
+
+  --status-success: var(--primitive-emerald-700);
+  --status-success-hover: var(--primitive-emerald-800);
+  --status-success-soft: var(--primitive-emerald-50);
+  --status-success-border: var(--primitive-emerald-100);
+
+  --status-warning: var(--primitive-amber-700);
+  --status-warning-soft: var(--primitive-amber-50);
+  --status-warning-border: var(--primitive-amber-100);
+
+  --status-danger: var(--primitive-crimson-700);
+  --status-danger-soft: var(--primitive-crimson-50);
+  --status-danger-border: var(--primitive-crimson-100);
+
+  --focus-ring: var(--primitive-cobalt-700);
+
+  /* Motion Curves */
+  --ease-instrument: cubic-bezier(0.2, 0, 0, 1);
+  --duration-press: 150ms;
+  --duration-panel: 250ms;
+
+  /* ── Layer 3: Component Tokens ── */
+  --shell-bg: var(--bg-surface);
+  --shell-border: var(--border-default);
+  --rail-bg: var(--bg-surface);
+  --table-header-bg: var(--bg-subtle);
+  --cell-modified-bg: var(--status-success-soft);
+  --cell-modified-border: var(--status-success-border);
+  --cell-excluded-bg: var(--status-danger-soft);
+  --btn-primary-bg: var(--accent-primary);
+  --btn-primary-hover: var(--accent-primary-hover);
+  --btn-export-bg: var(--status-success);
+  --btn-export-hover: var(--status-success-hover);
 }
 
-body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    @apply antialiased selection:bg-blue-100 selection:text-blue-900;
+  }
+
+  /* Accessible visible focus indicator */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Precision tactile button press (better-motion: scale 0.96, 150ms, ease-out) */
+  .instrument-btn {
+    transition-property: transform, background-color, border-color, color, opacity;
+    transition-duration: var(--duration-press);
+    transition-timing-function: var(--ease-instrument);
+  }
+
+  .instrument-btn:not(:disabled):active {
+    transform: scale(0.96);
+  }
+
+  .instrument-surface {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-default);
+  }
+
+  .instrument-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+}
+
+/* Honor reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .instrument-btn:not(:disabled):active {
+    transform: none;
+  }
 }

@@ -4,9 +4,49 @@ export interface Translations {
   appTitle: string;
   appSubtitle: string;
   privacyBadge: string;
+  privacyInspectorBtn: string;
   newSession: string;
   langToggleLabel: string;
+  skipToContent: string;
+  nav: {
+    upload: string;
+    workspace: string;
+    templates: string;
+  };
   stepsNav: [string, string, string, string, string];
+  hero: {
+    headline: string;
+    subheadline: string;
+    resumeBanner: string;
+    resumeBtn: string;
+    demoTitle: string;
+    demoStandardLabel: string;
+    demoStandardDesc: string;
+    demoRenamedLabel: string;
+    demoRenamedDesc: string;
+    demoLoading: string;
+    architectureTitle: string;
+    architectureLocalTitle: string;
+    architectureLocalDesc: string;
+    architectureAiTitle: string;
+    architectureAiDesc: string;
+  };
+  privacyModal: {
+    title: string;
+    subtitle: string;
+    rowsSentLabel: string;
+    columnsSentLabel: string;
+    payloadLabel: string;
+    noSessionNotice: string;
+    localVaultLabel: string;
+    localVaultDesc: string;
+    closeBtn: string;
+  };
+  workspaceEmpty: {
+    title: string;
+    body: string;
+    goUploadBtn: string;
+  };
   upload: {
     title: string;
     subtitle: string;
@@ -126,8 +166,15 @@ export const translations: Record<Locale, Translations> = {
     appTitle: 'SheetFlow AI',
     appSubtitle: 'تنظيف ملفات CSV بدقة حتمية وخصوصية تامة للبيانات',
     privacyBadge: '0% من صفوف البيانات يُرسل للذكاء الاصطناعي',
+    privacyInspectorBtn: 'ماذا يرى الذكاء الاصطناعي؟',
     newSession: 'جلسة جديدة',
     langToggleLabel: 'English',
+    skipToContent: 'تخطي إلى المحتوى الرئيسي',
+    nav: {
+      upload: 'الرفع والبدء',
+      workspace: 'استوديو المعالجة',
+      templates: 'مكتبة القوالب',
+    },
     stepsNav: [
       '1. رفع CSV',
       '2. التعليمات أو القالب',
@@ -135,6 +182,40 @@ export const translations: Record<Locale, Translations> = {
       '4. مقارنة النتائج',
       '5. التصدير والحفظ',
     ],
+    hero: {
+      headline: 'حوّل أوامرك العربية أو الإنجليزية إلى خطوات تنظيف بيانات حتمية',
+      subheadline:
+        'استوديو هندسة بيانات يحوّل لغتك الطبيعية إلى خطة تنفيذ دقيقة وقابلة للتعديل — 0% من صفوفك تصل للذكاء الاصطناعي.',
+      resumeBanner: 'لديك جلسة نشطة حالياً:',
+      resumeBtn: 'العودة إلى استوديو المعالجة',
+      demoTitle: 'جرّب ببيانات جاهزة (Live Demo)',
+      demoStandardLabel: 'بيانات طلبات المتجر (orders-sample.csv)',
+      demoStandardDesc: '5 صفوف تحتوي مسافات زائدة، طلبات ملغاة، وتكرارات',
+      demoRenamedLabel: 'بيانات بأعمدة مختلفة (orders-renamed-sample.csv)',
+      demoRenamedDesc: 'لاختبار ربط الأعمدة في القوالب بدون ذكاء اصطناعي',
+      demoLoading: 'جاري تحميل العينة...',
+      architectureTitle: 'كيف تُحمى بياناتك؟',
+      architectureLocalTitle: 'صفوف البيانات تبقى محلية في الجلسة',
+      architectureLocalDesc: 'لا يغادر أي صف أو قيمة خلية خادم الجلسة نحو Gemini أبداً.',
+      architectureAiTitle: 'يُرسل الهيكل فقط (أسماء الأعمدة + الأنواع)',
+      architectureAiDesc: 'يتلقى الذكاء الاصطناعي أسماء الأعمدة ونوعها لبناء خطة حتمية قابلة للتدقيق.',
+    },
+    privacyModal: {
+      title: 'مفتّش الخصوصية: ماذا يرى الذكاء الاصطناعي؟',
+      subtitle: 'إثبات حي للحمولة الدقيقة المرسلة إلى Gemini أثناء تحليل التعليمات.',
+      rowsSentLabel: 'صفوف البيانات المرسلة',
+      columnsSentLabel: 'الأعمدة المرسلة (الهيكل فقط)',
+      payloadLabel: 'الحمولة الفعلية المرسلة إلى Gemini (JSON)',
+      noSessionNotice: 'ارفع ملف CSV أو حمّل عينة جاهزة لعرض هيكل الأعمدة الفعلي المرسل.',
+      localVaultLabel: 'محفوظ في جلستك فقط (0% مشاركة مع AI)',
+      localVaultDesc: 'جميع قيم الصفوف، الأسماء، المبالغ، والملاحظات تُعالج محلياً بمحرك حتمي.',
+      closeBtn: 'إغلاق',
+    },
+    workspaceEmpty: {
+      title: 'لا يوجد ملف CSV نشط في هذه الجلسة',
+      body: 'ارفع ملف CSV من صفحة البداية أو حمّل إحدى العينات الجاهزة فوراً لبدء المعالجة.',
+      goUploadBtn: 'الانتقال لصفحة الرفع',
+    },
     upload: {
       title: '1. رفع ملف CSV',
       subtitle: 'ارفع ملفاً واحداً بصيغة CSV (بحد أقصى 5 ميجابايت). تبقى النسخة الأصلية محفوظة دون تعديل.',
@@ -280,8 +361,15 @@ export const translations: Record<Locale, Translations> = {
     appTitle: 'SheetFlow AI',
     appSubtitle: 'Deterministic CSV cleaning with strict schema-only AI privacy',
     privacyBadge: '0% of CSV data rows sent to AI',
+    privacyInspectorBtn: 'What AI Sees',
     newSession: 'New Session',
     langToggleLabel: 'العربية',
+    skipToContent: 'Skip to main content',
+    nav: {
+      upload: 'Upload & Start',
+      workspace: 'Pipeline Studio',
+      templates: 'Recipes Library',
+    },
     stepsNav: [
       '1. Upload CSV',
       '2. Instruct or Template',
@@ -289,6 +377,40 @@ export const translations: Record<Locale, Translations> = {
       '4. Compare Preview',
       '5. Export & Save',
     ],
+    hero: {
+      headline: 'Turn Arabic or English commands into deterministic data pipelines',
+      subheadline:
+        'A precision data studio that compiles natural language into editable, auditable cleaning steps — 0% of your rows ever reach AI.',
+      resumeBanner: 'Active session in progress:',
+      resumeBtn: 'Return to Pipeline Studio',
+      demoTitle: 'Try Live Demo Dataset',
+      demoStandardLabel: 'Store Orders Sample (orders-sample.csv)',
+      demoStandardDesc: '5 rows with extra whitespace, cancelled orders, and duplicates',
+      demoRenamedLabel: 'Renamed Columns Sample (orders-renamed-sample.csv)',
+      demoRenamedDesc: 'Test zero-AI template column mapping across schemas',
+      demoLoading: 'Loading sample...',
+      architectureTitle: 'Zero-Row Privacy Guarantee',
+      architectureLocalTitle: 'Data rows stay inside your session',
+      architectureLocalDesc: 'Cell values and customer records are never transmitted to Gemini.',
+      architectureAiTitle: 'Schema-only metadata sent to AI',
+      architectureAiDesc: 'Only column names and inferred types are shared to compile deterministic steps.',
+    },
+    privacyModal: {
+      title: '0% Data Privacy Inspector: What AI Sees',
+      subtitle: 'Live inspection of the exact JSON payload sent to Gemini during instruction parsing.',
+      rowsSentLabel: 'Data rows sent to AI',
+      columnsSentLabel: 'Columns sent (Schema only)',
+      payloadLabel: 'Exact Gemini Request Payload (JSON)',
+      noSessionNotice: 'Upload a CSV or load a Live Demo dataset to inspect the live schema payload.',
+      localVaultLabel: 'Kept in local session only (0% shared with AI)',
+      localVaultDesc: 'All row values, names, amounts, and notes execute deterministically on the engine.',
+      closeBtn: 'Close',
+    },
+    workspaceEmpty: {
+      title: 'No active CSV file in this session',
+      body: 'Upload a CSV from the start page or load a Live Demo sample below to open the studio.',
+      goUploadBtn: 'Go to Upload Stage',
+    },
     upload: {
       title: '1. Upload CSV File',
       subtitle: 'Upload a single CSV file (max 5 MB). Your original dataset is never mutated.',

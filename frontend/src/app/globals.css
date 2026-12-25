@@ -40,9 +40,9 @@
   --primitive-crimson-50: #fef2f2;
 
   /* ── Layer 2: Semantic Tokens ── */
-  --bg-canvas: var(--primitive-paper-50);
+  --bg-canvas: #f8fafc;
   --bg-surface: var(--primitive-white);
-  --bg-subtle: var(--primitive-paper-100);
+  --bg-subtle: #f1f5f9;
 
   --text-primary: var(--primitive-ink-900);
   --text-secondary: var(--primitive-ink-700);
@@ -81,13 +81,16 @@
   --shell-border: var(--border-default);
   --rail-bg: var(--bg-surface);
   --table-header-bg: var(--bg-subtle);
-  --cell-modified-bg: var(--status-success-soft);
-  --cell-modified-border: var(--status-success-border);
-  --cell-excluded-bg: var(--status-danger-soft);
+  --cell-modified-bg: #f0fdf4;
+  --cell-modified-border: #bbf7d0;
+  --cell-excluded-bg: #fef2f2;
+  --cell-excluded-border: #fecaca;
   --btn-primary-bg: var(--accent-primary);
   --btn-primary-hover: var(--accent-primary-hover);
   --btn-export-bg: var(--status-success);
   --btn-export-hover: var(--status-success-hover);
+  --studio-gap: 1rem;
+  --studio-radius: 0.75rem;
 }
 
 @layer base {

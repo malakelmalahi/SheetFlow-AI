@@ -1,7 +1,15 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { AlertOctagon, AlertTriangle, Columns2, Table2 } from 'lucide-react';
+import {
+  AlertOctagon,
+  AlertTriangle,
+  Eye,
+  EyeOff,
+  GitCompare,
+  Pencil,
+  Table2,
+} from 'lucide-react';
 import { formatApiError, Translations } from '@/lib/i18n';
 import {
   Locale,
@@ -18,19 +26,28 @@ interface ComparisonPreviewProps {
   planError: SheetFlowApiErrorPayload | null;
 }
 
-type ViewMode = 'side_by_side' | 'before' | 'after';
+type ViewMode = 'after' | 'diff' | 'before';
 
-function DataTable({
+interface CellDiff {
+  oldVal: string;
+  newVal: string;
+}
+
+interface UnifiedRow {
+  row: Record<string, string>;
+  isExcluded?: boolean;
+  diffs?: Record<string, CellDiff>;
+}
+
+function UnifiedDataTable({
   headers,
   rows,
-  modifiedCells,
-  excludedRowIndices,
+  t,
   emptyLabel,
 }: {
   headers: string[];
-  rows: Record<string, string>[];
-  modifiedCells?: Set<string>;
-  excludedRowIndices?: Set<number>;
+  rows: UnifiedRow[];
+  t: Translations;
   emptyLabel?: string;
 }) {
   if (headers.length === 0) return null;
@@ -39,7 +56,7 @@ function DataTable({
     <div
       tabIndex={0}
       role="region"
-      aria-label="CSV preview table"
+      aria-label={t.preview.title}
       className="overflow-x-auto rounded-lg border border-line bg-surface"
     >
       <table className="min-w-full divide-y divide-line text-xs">
@@ -47,7 +64,7 @@ function DataTable({
           <tr>
             <th
               scope="col"
-              className="w-10 whitespace-nowrap px-2.5 py-2.5 text-center font-mono text-[10px] font-semibold text-ink-muted"
+              className="w-12 whitespace-nowrap px-3 py-2.5 text-center font-mono text-[10px] font-semibold text-ink-muted"
             >
               #
             </th>
@@ -55,7 +72,7 @@ function DataTable({
               <th
                 key={col}
                 scope="col"
-                className="whitespace-nowrap px-3 py-2.5 text-start font-mono text-[11px] font-semibold text-ink-secondary"
+                className="whitespace-nowrap px-3.5 py-2.5 text-start font-mono text-[11px] font-semibold text-ink-secondary"
               >
                 {col}
               </th>
@@ -67,39 +84,76 @@ function DataTable({
             <tr>
               <td
                 colSpan={headers.length + 1}
-                className="px-4 py-8 text-center text-xs text-ink-muted"
+                className="px-4 py-10 text-center text-xs text-ink-muted"
               >
                 {emptyLabel || '0 rows'}
               </td>
             </tr>
           ) : (
-            rows.map((row, idx) => {
-              const isExcluded = excludedRowIndices?.has(idx);
+            rows.map((item, idx) => {
+              const isExcluded = Boolean(item.isExcluded);
               return (
                 <tr
                   key={idx}
                   className={
                     isExcluded
-                      ? 'bg-red-50/70 text-red-900/75 line-through decoration-red-400/70'
+                      ? 'bg-red-50/45 text-ink-muted'
                       : 'hover:bg-canvas/70'
                   }
                 >
-                  <td className="whitespace-nowrap px-2.5 py-2 text-center font-mono text-[10px] text-ink-muted tabular-nums">
-                    {idx + 1}
+                  <td className="whitespace-nowrap px-3 py-2 text-center font-mono text-[10px] text-ink-muted tabular-nums">
+                    {isExcluded ? (
+                      <span className="inline-flex items-center rounded border border-red-200 bg-red-50 px-1.5 py-0.5 text-[10px] font-semibold text-red-800">
+                        {t.preview.excludedBadge}
+                      </span>
+                    ) : (
+                      idx + 1
+                    )}
                   </td>
                   {headers.map((col) => {
-                    const cellKey = `${idx}:${col}`;
-                    const isModified = modifiedCells?.has(cellKey);
+                    const value = item.row[col] ?? '';
+                    const diff = item.diffs?.[col];
+
+                    if (diff) {
+                      return (
+                        <td
+                          key={col}
+                          title={`${diff.oldVal} → ${diff.newVal}`}
+                          aria-label={`${col}: ${t.preview.modifiedBadge}, ${diff.oldVal} → ${diff.newVal}`}
+                          className="whitespace-nowrap bg-emeraldSignal-soft/75 px-3.5 py-2 font-mono text-[12px] text-ink"
+                        >
+                          <div className="inline-flex items-center gap-1.5">
+                            <Pencil
+                              className="h-3 w-3 shrink-0 text-emeraldSignal"
+                              aria-hidden="true"
+                            />
+                            <del className="text-[11px] text-ink-muted decoration-red-400/70">
+                              {diff.oldVal}
+                            </del>
+                            <span
+                              className="text-ink-muted"
+                              aria-hidden="true"
+                            >
+                              →
+                            </span>
+                            <ins className="font-semibold text-emeraldSignal no-underline">
+                              {diff.newVal}
+                            </ins>
+                          </div>
+                        </td>
+                      );
+                    }
+
                     return (
                       <td
                         key={col}
-                        className={`whitespace-nowrap px-3 py-2 font-mono text-[12px] ${
-                          isModified
-                            ? 'bg-emeraldSignal-soft font-semibold text-emeraldSignal'
+                        className={`whitespace-nowrap px-3.5 py-2 font-mono text-[12px] ${
+                          isExcluded
+                            ? 'text-ink-muted line-through decoration-red-300'
                             : 'text-ink'
                         }`}
                       >
-                        {row[col] ?? ''}
+                        {value}
                       </td>
                     );
                   })}
@@ -121,115 +175,207 @@ export function ComparisonPreview({
   preview,
   planError,
 }: ComparisonPreviewProps) {
-  const [viewMode, setViewMode] = useState<ViewMode>('side_by_side');
+  const [viewMode, setViewMode] = useState<ViewMode>('diff');
+  const [showExcluded, setShowExcluded] = useState(true);
 
-  // Identify modified cells (e.g. trimmed whitespace) & excluded rows in sample
-  const { modifiedAfterCells, excludedBeforeRows } = useMemo(() => {
-    const modCells = new Set<string>();
-    const exclRows = new Set<number>();
+  const { diffRows, excludedCount, modifiedCount } = useMemo(() => {
     if (!preview) {
-      return { modifiedAfterCells: modCells, excludedBeforeRows: exclRows };
+      return {
+        diffRows: [] as UnifiedRow[],
+        excludedCount: 0,
+        modifiedCount: 0,
+      };
     }
 
     const before = preview.beforeSample;
     const after = preview.afterSample;
     const primaryKey = originalColumns[0];
+    const hasPrimaryInAfter =
+      Boolean(primaryKey) && preview.columns.includes(primaryKey);
 
-    if (primaryKey && before.length > 0) {
+    let modCount = 0;
+    const activeUnified: UnifiedRow[] = after.map((afterRow, aIdx) => {
+      const matchBefore = hasPrimaryInAfter
+        ? before.find((b) => b[primaryKey] === afterRow[primaryKey])
+        : before[aIdx];
+
+      const diffs: Record<string, CellDiff> = {};
+      if (matchBefore) {
+        preview.columns.forEach((col) => {
+          const bVal = matchBefore[col];
+          const aVal = afterRow[col];
+          if (bVal !== undefined && aVal !== undefined && bVal !== aVal) {
+            diffs[col] = { oldVal: bVal, newVal: aVal };
+            modCount += 1;
+          }
+        });
+      }
+
+      return {
+        row: afterRow,
+        diffs: Object.keys(diffs).length > 0 ? diffs : undefined,
+      };
+    });
+
+    const excludedUnified: UnifiedRow[] = [];
+    if (hasPrimaryInAfter && before.length > 0) {
       const afterKeys = new Set(after.map((r) => r[primaryKey]));
-      before.forEach((row, idx) => {
-        if (!afterKeys.has(row[primaryKey])) {
-          exclRows.add(idx);
+      before.forEach((bRow) => {
+        if (!afterKeys.has(bRow[primaryKey])) {
+          excludedUnified.push({
+            row: bRow,
+            isExcluded: true,
+          });
         }
       });
     }
 
-    // Highlight cells in afterSample that differ by whitespace/normalization from matching beforeSample row
-    after.forEach((afterRow, aIdx) => {
-      const matchBefore = primaryKey
-        ? before.find((b) => b[primaryKey] === afterRow[primaryKey])
-        : before[aIdx];
-      if (!matchBefore) return;
-      preview.columns.forEach((col) => {
-        const bVal = matchBefore[col];
-        const aVal = afterRow[col];
-        if (bVal !== undefined && aVal !== undefined && bVal !== aVal) {
-          modCells.add(`${aIdx}:${col}`);
-        }
-      });
-    });
+    return {
+      diffRows: showExcluded
+        ? [...activeUnified, ...excludedUnified]
+        : activeUnified,
+      excludedCount: excludedUnified.length,
+      modifiedCount: modCount,
+    };
+  }, [originalColumns, preview, showExcluded]);
 
-    return { modifiedAfterCells: modCells, excludedBeforeRows: exclRows };
-  }, [originalColumns, preview]);
+  const activeHeaders = useMemo(() => {
+    if (!preview) return originalColumns;
+    if (viewMode === 'before') return originalColumns;
+    return preview.columns;
+  }, [originalColumns, preview, viewMode]);
+
+  const activeRows = useMemo((): UnifiedRow[] => {
+    if (!preview) {
+      return sampleRows.map((row) => ({ row }));
+    }
+    if (viewMode === 'before') {
+      return preview.beforeSample.map((row) => ({ row }));
+    }
+    if (viewMode === 'after') {
+      return preview.afterSample.map((row) => ({ row }));
+    }
+    return diffRows;
+  }, [diffRows, preview, sampleRows, viewMode]);
 
   return (
     <section
       aria-labelledby="preview-section-title"
-      className="instrument-surface rounded-xl p-5"
+      className="instrument-surface rounded-xl p-4 sm:p-5"
     >
+      {/* Table Header & Segmented View Toggle */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div className="flex flex-wrap items-center gap-3">
           <h2 id="preview-section-title" className="text-sm font-bold text-ink">
             {t.preview.title}
           </h2>
-          <p className="mt-0.5 text-xs text-ink-muted">{t.preview.subtitle}</p>
+
+          {preview && !planError && (
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="rounded-md border border-line bg-canvas px-2 py-0.5 font-mono text-[11px] text-ink-secondary tabular-nums">
+                {t.preview.originalRows}:{' '}
+                <strong className="text-ink">{preview.originalRowCount}</strong>
+                {' → '}
+                {t.preview.finalRows}:{' '}
+                <strong className="text-emeraldSignal">
+                  {preview.finalRowCount}
+                </strong>
+              </span>
+
+              {viewMode === 'diff' && modifiedCount > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-md border border-emeraldSignal-border bg-emeraldSignal-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-emeraldSignal tabular-nums">
+                  <Pencil className="h-3 w-3" aria-hidden="true" />
+                  <span>
+                    {modifiedCount} {t.preview.modifiedBadge}
+                  </span>
+                </span>
+              )}
+
+              {viewMode === 'diff' && excludedCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowExcluded((prev) => !prev)}
+                  className="instrument-btn inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-red-800 hover:bg-red-100 tabular-nums"
+                >
+                  {showExcluded ? (
+                    <EyeOff className="h-3 w-3" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-3 w-3" aria-hidden="true" />
+                  )}
+                  <span>
+                    {showExcluded
+                      ? t.preview.hideExcluded
+                      : t.preview.showExcluded}{' '}
+                    ({excludedCount})
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         {preview && !planError && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
+            <span className="hidden font-mono text-[11px] text-ink-muted sm:inline">
+              {t.preview.showingSample}
+            </span>
+
+            {/* Segmented Control: After | Diff | Before */}
             <div
               role="tablist"
               aria-label={t.preview.title}
-              className="inline-flex rounded-lg border border-line bg-canvas p-1 text-xs font-semibold"
+              className="inline-flex rounded-lg border border-line bg-canvas p-0.5 text-xs font-semibold"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={viewMode === 'side_by_side'}
-                onClick={() => setViewMode('side_by_side')}
-                className={`instrument-btn inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-3 ${
-                  viewMode === 'side_by_side'
-                    ? 'bg-surface text-cobalt shadow-sm border border-line'
-                    : 'text-ink-secondary hover:text-ink border border-transparent'
-                }`}
-              >
-                <Columns2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t.preview.sideBySide}</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={viewMode === 'before'}
-                onClick={() => setViewMode('before')}
-                className={`instrument-btn inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-3 ${
-                  viewMode === 'before'
-                    ? 'bg-surface text-cobalt shadow-sm border border-line'
-                    : 'text-ink-secondary hover:text-ink border border-transparent'
-                }`}
-              >
-                <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t.preview.beforeTab}</span>
-              </button>
               <button
                 type="button"
                 role="tab"
                 aria-selected={viewMode === 'after'}
                 onClick={() => setViewMode('after')}
-                className={`instrument-btn inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-3 ${
+                className={`instrument-btn inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-2.5 ${
                   viewMode === 'after'
-                    ? 'bg-surface text-cobalt shadow-sm border border-line'
-                    : 'text-ink-secondary hover:text-ink border border-transparent'
+                    ? 'border border-line bg-surface text-cobalt shadow-sm'
+                    : 'border border-transparent text-ink-secondary hover:text-ink'
                 }`}
               >
                 <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t.preview.afterTab}</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === 'diff'}
+                onClick={() => setViewMode('diff')}
+                className={`instrument-btn inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-2.5 ${
+                  viewMode === 'diff'
+                    ? 'border border-line bg-surface text-cobalt shadow-sm'
+                    : 'border border-transparent text-ink-secondary hover:text-ink'
+                }`}
+              >
+                <GitCompare className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.preview.diffTab}</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === 'before'}
+                onClick={() => setViewMode('before')}
+                className={`instrument-btn inline-flex min-h-[32px] items-center gap-1.5 rounded-md px-2.5 ${
+                  viewMode === 'before'
+                    ? 'border border-line bg-surface text-cobalt shadow-sm'
+                    : 'border border-transparent text-ink-secondary hover:text-ink'
+                }`}
+              >
+                <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.preview.beforeTab}</span>
               </button>
             </div>
           </div>
         )}
       </div>
 
-      {/* Explicit Plan Validation Error Banner (AT-04) */}
+      {/* Explicit Plan Validation Error Banner */}
       {planError && (
         <div
           role="alert"
@@ -284,100 +430,21 @@ export function ComparisonPreview({
         </div>
       )}
 
-      {/* Preview Data Tables or Initial Sample */}
-      {!preview && !planError ? (
-        <div className="mt-4 space-y-3">
-          <div className="flex items-center justify-between text-xs text-ink-muted">
-            <span>{t.upload.sampleTitle}</span>
-            <span className="font-mono text-[11px]">
-              {t.preview.showingSample}
-            </span>
-          </div>
-          <DataTable headers={originalColumns} rows={sampleRows} />
-          <p className="text-center text-xs text-ink-muted">
-            {t.preview.noPreviewYet}
-          </p>
-        </div>
-      ) : preview && !planError ? (
-        <div className="mt-4 space-y-4">
-          {/* Summary Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-canvas px-3.5 py-2 text-xs">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="text-ink-secondary">
-                {t.preview.originalRows}:{' '}
-                <strong className="font-mono tabular-nums text-ink">
-                  {preview.originalRowCount}
-                </strong>
-              </span>
-              <span className="text-ink-muted">→</span>
-              <span className="text-ink-secondary">
-                {t.preview.finalRows}:{' '}
-                <strong className="font-mono tabular-nums text-emeraldSignal">
-                  {preview.finalRowCount}
-                </strong>
-              </span>
-            </div>
-            <span className="font-mono text-[11px] text-ink-muted">
-              {t.preview.showingSample}
-            </span>
-          </div>
-
-          {viewMode === 'side_by_side' && (
-            <div key="side_by_side" className="motion-tab-swap grid gap-4 xl:grid-cols-2">
-              <div>
-                <div className="mb-2 flex items-center justify-between text-xs font-bold text-ink-secondary">
-                  <span>{t.preview.beforeTab}</span>
-                  {excludedBeforeRows.size > 0 && (
-                    <span className="font-mono text-[11px] text-red-700 tabular-nums">
-                      -{excludedBeforeRows.size} {t.editor.excludedRows}
-                    </span>
-                  )}
-                </div>
-                <DataTable
-                  headers={originalColumns}
-                  rows={preview.beforeSample}
-                  excludedRowIndices={excludedBeforeRows}
-                />
-              </div>
-              <div>
-                <div className="mb-2 flex items-center justify-between text-xs font-bold text-emeraldSignal">
-                  <span>{t.preview.afterTab}</span>
-                  {modifiedAfterCells.size > 0 && (
-                    <span className="font-mono text-[11px] text-emeraldSignal tabular-nums">
-                      ~{modifiedAfterCells.size} {t.editor.modifiedValues}
-                    </span>
-                  )}
-                </div>
-                <DataTable
-                  headers={preview.columns}
-                  rows={preview.afterSample}
-                  modifiedCells={modifiedAfterCells}
-                />
-              </div>
-            </div>
-          )}
-
-          {viewMode === 'before' && (
-            <div key="before" className="motion-tab-swap">
-              <DataTable
-                headers={originalColumns}
-                rows={preview.beforeSample}
-                excludedRowIndices={excludedBeforeRows}
-              />
-            </div>
-          )}
-
-          {viewMode === 'after' && (
-            <div key="after" className="motion-tab-swap">
-              <DataTable
-                headers={preview.columns}
-                rows={preview.afterSample}
-                modifiedCells={modifiedAfterCells}
-              />
-            </div>
+      {/* Unified Single-Table View */}
+      {!planError && (
+        <div key={preview ? viewMode : 'initial'} className="motion-tab-swap mt-3">
+          <UnifiedDataTable
+            headers={activeHeaders}
+            rows={activeRows}
+            t={t}
+          />
+          {!preview && (
+            <p className="mt-2.5 text-center text-xs text-ink-muted">
+              {t.preview.noPreviewYet}
+            </p>
           )}
         </div>
-      ) : null}
+      )}
     </section>
   );
 }

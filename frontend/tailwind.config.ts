@@ -42,6 +42,22 @@ const config: Config = {
           soft: 'var(--status-success-soft)',
           border: 'var(--status-success-border)',
         },
+        amberSignal: {
+          DEFAULT: 'var(--status-warning)',
+          soft: 'var(--status-warning-soft)',
+          border: 'var(--status-warning-border)',
+        },
+        crimsonSignal: {
+          DEFAULT: 'var(--status-danger)',
+          soft: 'var(--status-danger-soft)',
+          border: 'var(--status-danger-border)',
+        },
+      },
+      spacing: {
+        studio: 'var(--studio-gap)',
+      },
+      borderRadius: {
+        studio: 'var(--studio-radius)',
       },
       transitionTimingFunction: {
         instrument: 'cubic-bezier(0.2, 0, 0, 1)',

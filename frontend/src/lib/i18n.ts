@@ -68,6 +68,9 @@ export interface Translations {
     placeholder: string;
     generateBtn: string;
     generatingBtn: string;
+    runBtn: string;
+    runningBtn: string;
+    dismissBtn: string;
     clarificationTitle: string;
     clarificationHint: string;
     unsupportedTitle: string;
@@ -80,6 +83,8 @@ export interface Translations {
   editor: {
     title: string;
     subtitle: string;
+    stepsBtn: string;
+    closeDrawer: string;
     emptyState: string;
     stepLabel: string;
     enableLabel: string;
@@ -113,10 +118,15 @@ export interface Translations {
     subtitle: string;
     beforeTab: string;
     afterTab: string;
+    diffTab: string;
     sideBySide: string;
     originalRows: string;
     finalRows: string;
     showingSample: string;
+    excludedBadge: string;
+    modifiedBadge: string;
+    showExcluded: string;
+    hideExcluded: string;
     emptyResultTitle: string;
     emptyResultBody: string;
     noPreviewYet: string;
@@ -238,6 +248,9 @@ export const translations: Record<Locale, Translations> = {
         'مثال: استبعد الطلبات الملغاة، ثم احذف التكرار حسب رقم الطلب مع إبقاء أول ظهور، ورتّب المبلغ من الأكبر إلى الأصغر.',
       generateBtn: 'توليد الخطوات',
       generatingBtn: 'جاري تحليل التعليمات...',
+      runBtn: 'تنفيذ',
+      runningBtn: 'جاري التنفيذ...',
+      dismissBtn: 'إغلاق التنبيه',
       clarificationTitle: 'توضيح مطلوب قبل بناء الخطة',
       clarificationHint: 'أضف التفاصيل المطلوبة في مربع التعليمات أعلاه ثم أعد المحاولة.',
       unsupportedTitle: 'عملية خارج النطاق المدعوم',
@@ -249,9 +262,11 @@ export const translations: Record<Locale, Translations> = {
       orDivider: 'أو اختر قالباً محفوظاً أدناه للتنفيذ الفوري بدون ذكاء اصطناعي',
     },
     editor: {
-      title: '3. محرر الخطوات والترتيب',
-      subtitle: 'عطّل، عدّل، أو أعد ترتيب الخطوات — يتم إعادة الحساب فوراً من البيانات الأصلية.',
-      emptyState: 'لم يتم توليد خطوات بعد. اكتب تعليمة أو طبّق قالباً محفوظاً.',
+      title: 'خطوات المعالجة',
+      subtitle: 'عطّل، عدّل، أو أعد ترتيب الخطوات — يُعاد الحساب فوراً.',
+      stepsBtn: 'الخطوات',
+      closeDrawer: 'إغلاق لوحة الخطوات',
+      emptyState: 'لم يتم توليد خطوات بعد. اكتب أمراً أو طبّق قالباً.',
       stepLabel: 'خطوة',
       enableLabel: 'تفعيل',
       disableLabel: 'تعطيل',
@@ -296,14 +311,19 @@ export const translations: Record<Locale, Translations> = {
       },
     },
     preview: {
-      title: '4. مقارنة قبل وبعد التنفيذ',
-      subtitle: 'عاين تأثير الخطوات على البيانات قبل تصدير الملف المستقل.',
-      beforeTab: 'قبل (الأصلي)',
-      afterTab: 'بعد (المعالَج)',
+      title: 'جدول البيانات',
+      subtitle: 'عاين تأثير الخطوات على البيانات قبل التصدير.',
+      beforeTab: 'قبل',
+      afterTab: 'بعد',
+      diffTab: 'الفروقات',
       sideBySide: 'عرض متجاور',
       originalRows: 'الأصلي',
-      finalRows: 'النتيجة النهائية',
-      showingSample: 'عرض أول 20 صفاً كحد أقصى',
+      finalRows: 'النتيجة',
+      showingSample: 'عرض أول 20 صفاً',
+      excludedBadge: 'مستبعد',
+      modifiedBadge: 'معدّل',
+      showExcluded: 'إظهار المستبعدة',
+      hideExcluded: 'إخفاء المستبعدة',
       emptyResultTitle: 'تنبيه: تمت تصفية جميع الصفوف (0 صف متبقٍ)',
       emptyResultBody: 'سيتم طلب تأكيد صريح قبل تصدير ملف CSV يحتوي على العناوين فقط.',
       noPreviewYet: 'ستظهر مقارنة البيانات هنا بمجرد وجود خطوات فعّالة.',
@@ -433,6 +453,9 @@ export const translations: Record<Locale, Translations> = {
         'Example: Exclude cancelled orders, deduplicate by order_id keeping the first occurrence, and sort amount descending.',
       generateBtn: 'Generate Steps',
       generatingBtn: 'Interpreting instruction...',
+      runBtn: 'Run',
+      runningBtn: 'Running...',
+      dismissBtn: 'Dismiss',
       clarificationTitle: 'Clarification Needed',
       clarificationHint: 'Refine your instruction above with the missing details and try again.',
       unsupportedTitle: 'Unsupported Operation',
@@ -444,9 +467,11 @@ export const translations: Record<Locale, Translations> = {
       orDivider: 'Or apply a saved template below (0 LLM calls)',
     },
     editor: {
-      title: '3. Step Editor & Ordering',
-      subtitle: 'Toggle, edit, or reorder steps — preview recalculates immediately from original data.',
-      emptyState: 'No steps yet. Enter an instruction or apply a saved template.',
+      title: 'Pipeline Steps',
+      subtitle: 'Toggle, edit, or reorder steps — recalculates live.',
+      stepsBtn: 'Steps',
+      closeDrawer: 'Close steps drawer',
+      emptyState: 'No steps yet. Run a command or apply a template.',
       stepLabel: 'Step',
       enableLabel: 'Enable',
       disableLabel: 'Disable',
@@ -491,14 +516,19 @@ export const translations: Record<Locale, Translations> = {
       },
     },
     preview: {
-      title: '4. Before & After Comparison',
-      subtitle: 'Inspect how your steps affect the data before exporting an independent CSV.',
-      beforeTab: 'Before (Original)',
-      afterTab: 'After (Processed)',
+      title: 'Data Table',
+      subtitle: 'Inspect processed rows and inline diffs before exporting.',
+      beforeTab: 'Before',
+      afterTab: 'After',
+      diffTab: 'Diff',
       sideBySide: 'Side-by-Side',
       originalRows: 'Original',
-      finalRows: 'Final Rows',
-      showingSample: 'Showing up to 20 sample rows',
+      finalRows: 'Final',
+      showingSample: 'Showing up to 20 rows',
+      excludedBadge: 'Excluded',
+      modifiedBadge: 'Modified',
+      showExcluded: 'Show excluded',
+      hideExcluded: 'Hide excluded',
       emptyResultTitle: 'Warning: All rows filtered out (0 rows remaining)',
       emptyResultBody: 'Explicit confirmation will be required before exporting a headers-only CSV.',
       noPreviewYet: 'Before/After comparison will appear once active steps are evaluated.',

@@ -6,10 +6,10 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   BookMarked,
   Database,
-  Eye,
   Languages,
   Layers,
   RotateCcw,
+  ShieldCheck,
   Upload,
 } from 'lucide-react';
 import { useSheetFlow } from '@/context/SheetFlowContext';
@@ -24,7 +24,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     locale,
     toggleLocale,
     session,
-    currentStep,
     handleNewSession,
     setShowPrivacyInspector,
     templates,
@@ -80,24 +79,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </a>
 
       <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
           {/* Brand + Route Tabs */}
-          <div className="flex flex-wrap items-center gap-4 lg:gap-6">
+          <div className="flex flex-wrap items-center gap-3 lg:gap-5">
             <Link
               href="/"
-              className="instrument-btn flex min-h-[44px] items-center gap-2.5 rounded-lg pe-2"
+              className="instrument-btn flex min-h-[40px] items-center gap-2 rounded-lg pe-2"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-ink bg-ink text-white">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-ink bg-ink text-white">
                 <Database className="h-4 w-4" aria-hidden="true" />
               </div>
-              <div className="leading-tight">
-                <span className="block text-sm font-bold tracking-tight text-ink">
-                  {t.appTitle}
-                </span>
-                <span className="hidden text-[11px] font-medium text-ink-muted sm:block">
-                  Data Pipeline Studio
-                </span>
-              </div>
+              <span className="text-sm font-bold tracking-tight text-ink">
+                {t.appTitle}
+              </span>
             </Link>
 
             <nav aria-label="Primary" className="flex items-center gap-1">
@@ -108,7 +102,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     key={item.href}
                     href={item.href}
                     aria-current={item.active ? 'page' : undefined}
-                    className={`instrument-btn inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3.5 text-xs font-semibold transition-colors ${
+                    className={`instrument-btn inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3 text-xs font-semibold transition-colors ${
                       item.active
                         ? 'bg-cobalt-soft text-cobalt border border-cobalt-border'
                         : 'text-ink-secondary hover:bg-subtle hover:text-ink border border-transparent'
@@ -133,18 +127,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </nav>
           </div>
 
-          {/* Right Utilities: Privacy Inspector + Locale + New Session */}
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Right Utilities: Subtle Privacy Inspector + Locale + New Session */}
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setShowPrivacyInspector(true)}
-              className="instrument-btn inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-emeraldSignal-border bg-emeraldSignal-soft px-3 text-xs font-semibold text-emeraldSignal hover:bg-emerald-100/80"
+              aria-label={t.privacyInspectorBtn}
+              title={t.privacyInspectorBtn}
+              className="instrument-btn inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface text-ink-secondary hover:bg-subtle hover:text-ink"
             >
-              <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">{t.privacyInspectorBtn}</span>
-              <span className="rounded bg-emeraldSignal px-1.5 py-0.5 font-mono text-[10px] text-white tabular-nums">
-                0% AI
-              </span>
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             </button>
 
             <button
@@ -153,7 +145,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label={
                 locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'
               }
-              className="instrument-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-ink-secondary hover:bg-subtle hover:text-ink"
+              className="instrument-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-ink-secondary hover:bg-subtle hover:text-ink"
             >
               <Languages className="h-4 w-4" aria-hidden="true" />
               <span>{t.langToggleLabel}</span>
@@ -163,40 +155,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={onResetSession}
-                className="instrument-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-ink-secondary hover:border-line-strong hover:bg-subtle hover:text-ink"
+                className="instrument-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-ink-secondary hover:border-line-strong hover:bg-subtle hover:text-ink"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="hidden md:inline">{t.newSession}</span>
               </button>
             )}
-          </div>
-        </div>
-
-        {/* Interactive 5-Stage Pipeline Progress Strip */}
-        <div className="border-t border-line bg-canvas/80">
-          <div className="mx-auto flex max-w-[1440px] items-center gap-1.5 overflow-x-auto px-4 py-1.5 sm:px-6">
-            {t.stepsNav.map((label, idx) => {
-              const stepNum = idx + 1;
-              const isDone = currentStep > stepNum;
-              const isActive = currentStep === stepNum;
-              return (
-                <div
-                  key={label}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                    isActive
-                      ? 'bg-cobalt text-white'
-                      : isDone
-                        ? 'bg-emeraldSignal-soft text-emeraldSignal border border-emeraldSignal-border'
-                        : 'text-ink-muted'
-                  }`}
-                >
-                  <span className="font-mono tabular-nums">
-                    {isDone ? '✓' : stepNum}
-                  </span>
-                  <span>{label.replace(/^\d+\.\s*/, '')}</span>
-                </div>
-              );
-            })}
           </div>
         </div>
       </header>

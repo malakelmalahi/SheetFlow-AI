@@ -7,6 +7,7 @@ import {
   BookmarkPlus,
   Download,
   FileSpreadsheet,
+  ListFilter,
   Play,
   Upload,
   X,
@@ -50,11 +51,14 @@ export default function WorkspaceStudioPage() {
     templateSuccess,
   } = useSheetFlow();
 
+  const [isStepsOpen, setIsStepsOpen] = useState(false);
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [templateName, setTemplateName] = useState('');
   const [isSavingTemplate, setIsSavingTemplate] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
+
+  const activeStepsCount = operations.filter((op) => op.enabled !== false).length;
 
   useEffect(() => {
     if (!showSaveModal) return;
@@ -88,7 +92,7 @@ export default function WorkspaceStudioPage() {
 
   if (!session) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+      <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
         <div className="instrument-surface rounded-xl p-8 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg border border-line bg-canvas text-ink-secondary">
             <FileSpreadsheet className="h-6 w-6" aria-hidden="true" />
@@ -119,7 +123,7 @@ export default function WorkspaceStudioPage() {
               <span>
                 {loadingSampleKey === 'orders-sample'
                   ? t.hero.demoLoading
-                  : t.hero.demoStandardLabel}
+                  : 'orders-sample.csv'}
               </span>
             </button>
           </div>
@@ -129,10 +133,10 @@ export default function WorkspaceStudioPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6">
-      {/* Sticky Studio Action Bar */}
-      <div className="instrument-surface mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3">
-        <div className="flex flex-wrap items-center gap-3">
+    <div className="mx-auto max-w-[1440px] space-y-3 px-4 py-4 sm:px-6">
+      {/* Compact Studio Top Bar */}
+      <div className="instrument-surface flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex items-center gap-2">
             <FileSpreadsheet
               className="h-4 w-4 text-cobalt"
@@ -156,25 +160,12 @@ export default function WorkspaceStudioPage() {
             )}
           </span>
 
-          {/* Column Schema Chips */}
-          <div className="hidden flex-wrap items-center gap-1.5 xl:flex">
-            {session.columns.map((col) => (
-              <span
-                key={col.name}
-                className="inline-flex items-center gap-1 rounded border border-line bg-canvas px-2 py-0.5 font-mono text-[11px] text-ink-secondary"
-              >
-                <span>{col.name}</span>
-                <span className="text-[10px] text-ink-muted">
-                  ({col.inferredType === 'number'
-                    ? t.upload.typeNumber
-                    : t.upload.typeText})
-                </span>
-              </span>
-            ))}
-          </div>
+          <span className="rounded-md border border-line bg-canvas px-2 py-0.5 font-mono text-[11px] text-ink-muted tabular-nums">
+            {session.columns.length} {t.upload.columnsLabel}
+          </span>
         </div>
 
-        {/* Sticky Save + Export Actions */}
+        {/* Primary Actions: Steps Drawer Toggle, Save Template, Export CSV */}
         <div className="flex flex-wrap items-center gap-2">
           {planError && (
             <span className="text-xs font-semibold text-red-700">
@@ -184,19 +175,44 @@ export default function WorkspaceStudioPage() {
 
           <button
             type="button"
+            aria-expanded={isStepsOpen}
+            onClick={() => setIsStepsOpen((prev) => !prev)}
+            className={`instrument-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
+              isStepsOpen
+                ? 'border-cobalt-border bg-cobalt-soft text-cobalt'
+                : 'border-line bg-surface text-ink hover:bg-subtle'
+            }`}
+          >
+            <ListFilter className="h-4 w-4" aria-hidden="true" />
+            <span>{t.editor.stepsBtn}</span>
+            {operations.length > 0 && (
+              <span
+                className={`rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                  isStepsOpen
+                    ? 'bg-cobalt text-white'
+                    : 'bg-subtle text-ink-secondary'
+                }`}
+              >
+                {activeStepsCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
             disabled={!canSaveTemplate}
             onClick={() => setShowSaveModal(true)}
-            className="instrument-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 text-xs font-semibold text-ink hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-45"
+            className="instrument-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-ink hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-45"
           >
             <BookmarkPlus className="h-4 w-4" aria-hidden="true" />
-            <span>{t.templates.saveBtn}</span>
+            <span className="hidden sm:inline">{t.templates.saveBtn}</span>
           </button>
 
           <button
             type="button"
             disabled={!canExport || isExporting}
             onClick={() => handleExport(false)}
-            className="instrument-btn inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-emeraldSignal px-4 text-xs font-bold text-white hover:bg-emeraldSignal-hover disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+            className="instrument-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-emeraldSignal px-3.5 text-xs font-bold text-white hover:bg-emeraldSignal-hover disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>
@@ -212,7 +228,7 @@ export default function WorkspaceStudioPage() {
       {(templateSuccess || templateError) && (
         <div
           role={templateError ? 'alert' : 'status'}
-          className={`mb-4 rounded-lg border px-4 py-2.5 text-xs font-semibold ${
+          className={`rounded-lg border px-4 py-2 text-xs font-semibold ${
             templateError
               ? 'border-red-200 bg-red-50 text-red-800'
               : 'border-emeraldSignal-border bg-emeraldSignal-soft text-emeraldSignal'
@@ -222,39 +238,24 @@ export default function WorkspaceStudioPage() {
         </div>
       )}
 
-      {/* Split-Pane Studio: Left Pipeline Rail + Right Live Diff Canvas */}
-      <div className="grid items-start gap-6 lg:grid-cols-12">
-        {/* Pipeline Rail */}
-        <div className="space-y-5 lg:col-span-5">
-          <InstructionPanel
-            locale={locale}
-            t={t}
-            instruction={instruction}
-            onChangeInstruction={setInstruction}
-            onSubmit={handleInterpret}
-            isInterpreting={isInterpreting}
-            clarificationQuestion={clarificationQuestion}
-            unsupportedMessage={unsupportedMessage}
-            isOutage={isOutage}
-            outageMessage={outageMessage}
-            onJumpToTemplates={() => router.push('/templates')}
-          />
+      {/* Single-Line Command Bar */}
+      <InstructionPanel
+        locale={locale}
+        t={t}
+        instruction={instruction}
+        onChangeInstruction={setInstruction}
+        onSubmit={handleInterpret}
+        isInterpreting={isInterpreting}
+        clarificationQuestion={clarificationQuestion}
+        unsupportedMessage={unsupportedMessage}
+        isOutage={isOutage}
+        outageMessage={outageMessage}
+        onJumpToTemplates={() => router.push('/templates')}
+      />
 
-          <StepEditor
-            t={t}
-            operations={operations}
-            stepMetrics={preview?.steps || []}
-            originalRowCount={session.rowCount}
-            availableColumns={originalColumns}
-            errorStepIndex={planError?.stepIndex}
-            errorColumn={planError?.column}
-            isRecalculating={isRecalculating}
-            onUpdateOperations={handleUpdateOperations}
-          />
-        </div>
-
-        {/* Live Diff Canvas */}
-        <div className="lg:col-span-7">
+      {/* Data-First Canvas: Table (75%–100%) + Collapsible Pipeline Drawer */}
+      <div className="flex flex-col items-start gap-4 lg:flex-row">
+        <div className="min-w-0 flex-1 w-full">
           <ComparisonPreview
             locale={locale}
             t={t}
@@ -264,6 +265,20 @@ export default function WorkspaceStudioPage() {
             planError={planError}
           />
         </div>
+
+        <StepEditor
+          t={t}
+          isOpen={isStepsOpen}
+          onClose={() => setIsStepsOpen(false)}
+          operations={operations}
+          stepMetrics={preview?.steps || []}
+          originalRowCount={session.rowCount}
+          availableColumns={originalColumns}
+          errorStepIndex={planError?.stepIndex}
+          errorColumn={planError?.column}
+          isRecalculating={isRecalculating}
+          onUpdateOperations={handleUpdateOperations}
+        />
       </div>
 
       {/* Zero-Row Export Confirmation Modal */}
@@ -305,7 +320,7 @@ export default function WorkspaceStudioPage() {
                 type="button"
                 onClick={() => setShowSaveModal(false)}
                 aria-label={t.templates.cancelBtn}
-                className="instrument-btn inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted hover:bg-subtle"
+                className="instrument-btn inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-muted hover:bg-subtle"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>

@@ -119,10 +119,22 @@ export default function OnboardingPage() {
               {t.upload.dropzoneHint}
             </p>
 
+            {/* Supported Format Badges */}
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+              {['.CSV', '.XLSX', '.JSON'].map((ext) => (
+                <span
+                  key={ext}
+                  className="rounded-md border border-line bg-surface px-2 py-0.5 font-mono text-[11px] font-semibold text-ink-secondary shadow-2xs"
+                >
+                  {ext}
+                </span>
+              ))}
+            </div>
+
             <input
               ref={fileInputRef}
               type="file"
-              accept=".csv,text/csv"
+              accept=".csv,.xlsx,.json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/json"
               onChange={onInputChange}
               className="hidden"
               aria-label={t.upload.chooseFile}

@@ -69,7 +69,7 @@ export class PlanValidatorService {
         this.sessionService.markPlanInvalid(sessionId);
         throw new SheetFlowException(HttpStatus.UNPROCESSABLE_ENTITY, {
           code: 'UNSUPPORTED_OPERATION',
-          message: `Operation '${op.type}' at step ${stepIndex + 1} is outside the 6 supported operations.`,
+          message: `Operation '${op.type}' at step ${stepIndex + 1} is not supported.`,
           stepIndex,
         });
       }

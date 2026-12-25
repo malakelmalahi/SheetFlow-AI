@@ -7,12 +7,16 @@ export interface ColumnSchema {
   inferredType: InferredColumnType;
 }
 
+export type ExportFormat = 'csv' | 'xlsx' | 'json';
+
 export interface UploadSessionResponse {
   sessionId: string;
   fileName: string;
   rowCount: number;
   columns: ColumnSchema[];
   sampleRows: Record<string, string>[];
+  availableSheets?: string[];
+  selectedSheet?: string;
 }
 
 export type OperationType =
@@ -23,18 +27,38 @@ export type OperationType =
   | 'sort_text'
   | 'sort_numeric'
   | 'rename_column'
-  | 'delete_column';
+  | 'delete_column'
+  | 'normalize_date'
+  | 'normalize_phone'
+  | 'normalize_currency'
+  | 'fill_missing'
+  | 'split_column'
+  | 'merge_columns'
+  | 'computed_column'
+  | 'fuzzy_deduplicate';
 
 export type FilterOperator = 'eq' | 'neq' | 'gt' | 'gte' | 'lt' | 'lte';
+export type ArithmeticOperator = '+' | '-' | '*' | '/';
 
 export interface OperationStep {
   type: OperationType | string;
   column?: string;
+  columns?: string[];
   value?: string | number;
-  operator?: FilterOperator;
+  operator?: FilterOperator | ArithmeticOperator;
   keep?: 'first' | 'last';
   order?: 'asc' | 'desc';
   newName?: string;
+  newColumn?: string;
+  newColumns?: string[];
+  delimiter?: string;
+  targetFormat?: string;
+  countryCode?: string;
+  strategy?: 'value' | 'drop_row';
+  leftColumn?: string;
+  rightColumn?: string;
+  rightValue?: number | string;
+  threshold?: number;
   enabled?: boolean;
 }
 

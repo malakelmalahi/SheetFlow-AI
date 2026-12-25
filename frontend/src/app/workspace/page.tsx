@@ -7,6 +7,7 @@ import {
   BookmarkPlus,
   Download,
   FileSpreadsheet,
+  Layers,
   ListFilter,
   Play,
   Upload,
@@ -17,6 +18,7 @@ import { ExportConfirmDialog } from '@/components/ExportConfirmDialog';
 import { InstructionPanel } from '@/components/InstructionPanel';
 import { StepEditor } from '@/components/StepEditor';
 import { useSheetFlow } from '@/context/SheetFlowContext';
+import { ExportFormat } from '@/lib/types';
 
 export default function WorkspaceStudioPage() {
   const router = useRouter();
@@ -42,8 +44,11 @@ export default function WorkspaceStudioPage() {
     canSaveTemplate,
     canExport,
     isExporting,
+    exportFormat,
+    setExportFormat,
     showConfirmEmpty,
     setShowConfirmEmpty,
+    handleSelectSheet,
     handleUpdateOperations,
     handleSaveTemplate,
     handleExport,
@@ -163,6 +168,24 @@ export default function WorkspaceStudioPage() {
           <span className="rounded-md border border-line bg-canvas px-2 py-0.5 font-mono text-[11px] text-ink-muted tabular-nums">
             {session.columns.length} {t.upload.columnsLabel}
           </span>
+
+          {session.availableSheets && session.availableSheets.length > 1 && (
+            <label className="inline-flex items-center gap-1.5 rounded-md border border-cobalt-border bg-cobalt-soft/60 px-2 py-1 text-[11px] font-semibold text-cobalt">
+              <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{t.upload.sheetLabel}:</span>
+              <select
+                value={session.selectedSheet || session.availableSheets[0]}
+                onChange={(e) => handleSelectSheet(e.target.value)}
+                className="rounded border border-cobalt-border/60 bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink focus:outline-none"
+              >
+                {session.availableSheets.map((sheet) => (
+                  <option key={sheet} value={sheet}>
+                    {sheet}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
 
         {/* Primary Actions: Steps Drawer Toggle, Save Template, Export CSV */}
@@ -208,11 +231,29 @@ export default function WorkspaceStudioPage() {
             <span className="hidden sm:inline">{t.templates.saveBtn}</span>
           </button>
 
+          <div className="inline-flex items-center rounded-lg border border-line bg-canvas p-0.5 shadow-2xs">
+            {(['csv', 'xlsx', 'json'] as ExportFormat[]).map((fmt) => (
+              <button
+                key={fmt}
+                type="button"
+                onClick={() => setExportFormat(fmt)}
+                aria-pressed={exportFormat === fmt}
+                className={`rounded-md px-2.5 py-1.5 font-mono text-[11px] font-bold uppercase transition-colors ${
+                  exportFormat === fmt
+                    ? 'bg-surface text-ink shadow-2xs ring-1 ring-line'
+                    : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                {fmt}
+              </button>
+            ))}
+          </div>
+
           <button
             type="button"
             disabled={!canExport || isExporting}
             onClick={() => handleExport(false)}
-            className="instrument-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-emeraldSignal px-3.5 text-xs font-bold text-white hover:bg-emeraldSignal-hover disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+            className="instrument-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-emeraldSignal px-3.5 text-xs font-bold text-white shadow-sm hover:bg-emeraldSignal-hover disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>
@@ -273,7 +314,11 @@ export default function WorkspaceStudioPage() {
           operations={operations}
           stepMetrics={preview?.steps || []}
           originalRowCount={session.rowCount}
-          availableColumns={originalColumns}
+          availableColumns={
+            preview?.columns && preview.columns.length > 0
+              ? Array.from(new Set([...originalColumns, ...preview.columns]))
+              : originalColumns
+          }
           errorStepIndex={planError?.stepIndex}
           errorColumn={planError?.column}
           isRecalculating={isRecalculating}

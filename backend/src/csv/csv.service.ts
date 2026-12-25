@@ -112,7 +112,7 @@ export class CsvService {
     });
   }
 
-  private inferColumnType(
+  inferColumnType(
     rows: Record<string, string>[],
     columnName: string,
   ): InferredColumnType {

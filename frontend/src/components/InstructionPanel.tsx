@@ -37,6 +37,10 @@ const QUICK_PROMPTS: Record<Locale, { label: string; prompt: string }[]> = {
       label: 'إبقاء المكتمل فقط',
       prompt: 'أبقِ على الطلبات التي حالتها مكتمل فقط ورتّب حسب المبلغ تصاعدياً.',
     },
+    {
+      label: 'توحيد العملات والتواريخ',
+      prompt: 'وحّد صيغة التاريخ إلى YYYY-MM-DD ونظّف عمود السعر من رموز العملة.',
+    },
   ],
   en: [
     {
@@ -48,6 +52,11 @@ const QUICK_PROMPTS: Record<Locale, { label: string; prompt: string }[]> = {
       label: 'Completed only + sort',
       prompt:
         'Keep rows where status equals مكتمل and sort amount ascending.',
+    },
+    {
+      label: 'Normalize dates & currency',
+      prompt:
+        'Normalize date column to YYYY-MM-DD and clean currency symbols from price.',
     },
   ],
 };

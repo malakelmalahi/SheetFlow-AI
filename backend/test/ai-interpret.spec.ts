@@ -155,4 +155,36 @@ describe('AI Engine Module (AI-01..AI-03, F02, SEC-01, AT-06)', () => {
     expect(previewRes.body.originalRowCount).toBe(3);
     expect(previewRes.body.afterSample[0].amount).toBe('90');
   });
+
+  it('V2-AI-01: includes v2 operations in system prompt and accepts v2 plans while keeping 0% data rows', async () => {
+    const sessionId = await uploadSensitiveCsv();
+
+    mockHandler = async () =>
+      JSON.stringify({
+        status: 'success',
+        operations: [
+          { type: 'normalize_currency', column: 'amount' },
+          {
+            type: 'computed_column',
+            newColumn: 'with_tax',
+            leftColumn: 'amount',
+            operator: '*',
+            rightValue: 1.15,
+          },
+        ],
+      });
+
+    const res = await request(app.getHttpServer())
+      .post(`/api/sessions/${sessionId}/interpret`)
+      .send({ instruction: 'نظف عمود المبلغ ثم احسب المبلغ مع الضريبة 15%' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('success');
+    expect(res.body.operations).toHaveLength(2);
+    expect(capturedParams).not.toBeNull();
+    expect(capturedParams!.systemInstruction).toContain('normalize_date');
+    expect(capturedParams!.systemInstruction).toContain('computed_column');
+    expect(capturedParams!.systemInstruction).toContain('fuzzy_deduplicate');
+    expect(capturedParams!.systemInstruction).not.toContain('secret_customer_alice_999');
+  });
 });

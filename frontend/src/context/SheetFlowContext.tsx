@@ -21,6 +21,7 @@ import {
 } from '@/lib/api-client';
 import { formatApiError, Translations, translations } from '@/lib/i18n';
 import {
+  ExportFormat,
   Locale,
   OperationStep,
   PreviewResult,
@@ -70,6 +71,8 @@ interface SheetFlowContextValue {
   setMappingState: (state: MappingState | null) => void;
 
   isExporting: boolean;
+  exportFormat: ExportFormat;
+  setExportFormat: (format: ExportFormat) => void;
   showConfirmEmpty: boolean;
   setShowConfirmEmpty: (open: boolean) => void;
 
@@ -81,7 +84,8 @@ interface SheetFlowContextValue {
   canSaveTemplate: boolean;
   canExport: boolean;
 
-  handleUploadFile: (file: File) => Promise<boolean>;
+  handleUploadFile: (file: File, sheetName?: string) => Promise<boolean>;
+  handleSelectSheet: (sheetName: string) => Promise<boolean>;
   loadSampleCsv: (sampleKey: SampleDatasetKey) => Promise<boolean>;
   handleNewSession: () => Promise<void>;
   handleInterpret: (overrideInstruction?: string) => Promise<void>;
@@ -92,7 +96,7 @@ interface SheetFlowContextValue {
     template: TemplateRecord,
     columnMapping?: Record<string, string>,
   ) => Promise<boolean>;
-  handleExport: (confirmEmpty?: boolean) => Promise<void>;
+  handleExport: (confirmEmpty?: boolean, formatOverride?: ExportFormat) => Promise<void>;
 }
 
 const SheetFlowContext = createContext<SheetFlowContextValue | null>(null);
@@ -103,6 +107,7 @@ export function SheetFlowProvider({ children }: { children: React.ReactNode }) {
 
   // Session & Upload State (F01)
   const [session, setSession] = useState<UploadSessionResponse | null>(null);
+  const [lastUploadedFile, setLastUploadedFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [loadingSampleKey, setLoadingSampleKey] =
     useState<SampleDatasetKey | null>(null);
@@ -140,6 +145,7 @@ export function SheetFlowProvider({ children }: { children: React.ReactNode }) {
 
   // Export & Privacy Inspector State
   const [isExporting, setIsExporting] = useState(false);
+  const [exportFormat, setExportFormat] = useState<ExportFormat>('csv');
   const [showConfirmEmpty, setShowConfirmEmpty] = useState(false);
   const [showPrivacyInspector, setShowPrivacyInspector] = useState(false);
 
@@ -196,14 +202,15 @@ export function SheetFlowProvider({ children }: { children: React.ReactNode }) {
   );
 
   const handleUploadFile = useCallback(
-    async (file: File): Promise<boolean> => {
+    async (file: File, sheetName?: string): Promise<boolean> => {
       setIsUploading(true);
       setUploadError(null);
       try {
         if (session?.sessionId) {
           apiDeleteSession(session.sessionId).catch(() => undefined);
         }
-        const uploaded = await apiUploadCsv(file);
+        const uploaded = await apiUploadCsv(file, sheetName);
+        setLastUploadedFile(file);
         setSession(uploaded);
         setOperations([]);
         setPreview(null);
@@ -226,6 +233,14 @@ export function SheetFlowProvider({ children }: { children: React.ReactNode }) {
       }
     },
     [locale, session?.sessionId],
+  );
+
+  const handleSelectSheet = useCallback(
+    async (sheetName: string): Promise<boolean> => {
+      if (!lastUploadedFile) return false;
+      return handleUploadFile(lastUploadedFile, sheetName);
+    },
+    [handleUploadFile, lastUploadedFile],
   );
 
   const loadSampleCsv = useCallback(
@@ -263,6 +278,7 @@ export function SheetFlowProvider({ children }: { children: React.ReactNode }) {
       apiDeleteSession(session.sessionId).catch(() => undefined);
     }
     setSession(null);
+    setLastUploadedFile(null);
     setUploadError(null);
     setInstruction('');
     setClarificationQuestion(null);
@@ -435,13 +451,15 @@ export function SheetFlowProvider({ children }: { children: React.ReactNode }) {
   };
 
   const handleExport = useCallback(
-    async (confirmEmpty = false) => {
+    async (confirmEmpty = false, formatOverride?: ExportFormat) => {
       if (!session) return;
+      const targetFormat = formatOverride ?? exportFormat;
       setIsExporting(true);
       try {
         const { blob, fileName } = await apiExportCsv(
           session.sessionId,
           confirmEmpty,
+          targetFormat,
         );
         triggerDownload(blob, fileName);
         setShowConfirmEmpty(false);
@@ -457,7 +475,7 @@ export function SheetFlowProvider({ children }: { children: React.ReactNode }) {
         setIsExporting(false);
       }
     },
-    [session],
+    [exportFormat, session],
   );
 
   const originalColumns = useMemo(
@@ -512,6 +530,8 @@ export function SheetFlowProvider({ children }: { children: React.ReactNode }) {
     mappingState,
     setMappingState,
     isExporting,
+    exportFormat,
+    setExportFormat,
     showConfirmEmpty,
     setShowConfirmEmpty,
     showPrivacyInspector,
@@ -521,6 +541,7 @@ export function SheetFlowProvider({ children }: { children: React.ReactNode }) {
     canSaveTemplate,
     canExport,
     handleUploadFile,
+    handleSelectSheet,
     loadSampleCsv,
     handleNewSession,
     handleInterpret,

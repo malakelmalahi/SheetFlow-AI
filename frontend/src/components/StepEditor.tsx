@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Translations } from '@/lib/i18n';
 import {
+  ArithmeticOperator,
   FilterOperator,
   OperationStep,
   StepExecutionMetric,
@@ -33,6 +34,8 @@ interface StepEditorProps {
 }
 
 const OPERATORS: FilterOperator[] = ['eq', 'neq', 'gt', 'gte', 'lt', 'lte'];
+const ARITHMETIC_OPERATORS: ArithmeticOperator[] = ['+', '-', '*', '/'];
+const DATE_FORMATS = ['YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY/MM/DD'];
 
 export function StepEditor({
   t,
@@ -115,6 +118,35 @@ export function StepEditor({
       parts.push(op.order === 'desc' ? t.editor.orderDesc : t.editor.orderAsc);
     } else if (op.type === 'rename_column') {
       parts.push(`→ ${op.newName ?? ''}`);
+    } else if (op.type === 'normalize_date') {
+      parts.push(op.targetFormat || 'YYYY-MM-DD');
+    } else if (op.type === 'normalize_phone') {
+      if (op.countryCode) parts.push(op.countryCode);
+    } else if (op.type === 'fill_missing') {
+      parts.push(
+        op.strategy === 'drop_row'
+          ? t.editor.strategyDropRow
+          : `= "${op.value ?? ''}"`,
+      );
+    } else if (op.type === 'split_column') {
+      parts.push(
+        `"${op.delimiter ?? ''}" → ${(op.newColumns || []).join(', ')}`,
+      );
+    } else if (op.type === 'merge_columns') {
+      parts.push(
+        `${(op.columns || []).join(' + ')} → ${op.newColumn ?? ''}`,
+      );
+    } else if (op.type === 'computed_column') {
+      const right = op.rightColumn || String(op.rightValue ?? '');
+      parts.push(
+        `${op.newColumn ?? ''} = ${op.leftColumn ?? ''} ${op.operator ?? '+'} ${right}`,
+      );
+    } else if (op.type === 'fuzzy_deduplicate') {
+      parts.push(
+        `${Math.round((op.threshold ?? 0.85) * 100)}% • ${
+          op.keep === 'last' ? t.editor.keepLast : t.editor.keepFirst
+        }`,
+      );
     }
     return parts.join(' • ');
   };
@@ -316,7 +348,9 @@ export function StepEditor({
                   {/* Inline Parameter Editor */}
                   {isEditing && draft && (
                     <div className="mt-2.5 grid gap-2.5 border-t border-line pt-2.5">
-                      {'column' in draft && (
+                      {'column' in draft &&
+                        draft.type !== 'merge_columns' &&
+                        draft.type !== 'computed_column' && (
                         <div>
                           <label className="mb-1 block text-[11px] font-semibold text-ink-secondary">
                             {t.editor.columnLabel}
@@ -432,6 +466,316 @@ export function StepEditor({
                             }
                             className="min-h-[36px] w-full rounded-md border border-line-strong bg-surface px-2.5 text-xs text-ink"
                           />
+                        </div>
+                      )}
+
+                      {draft.type === 'normalize_date' && (
+                        <div>
+                          <label className="mb-1 block text-[11px] font-semibold text-ink-secondary">
+                            {t.editor.targetFormatLabel}
+                          </label>
+                          <select
+                            value={draft.targetFormat || 'YYYY-MM-DD'}
+                            onChange={(e) =>
+                              setDraft({ ...draft, targetFormat: e.target.value })
+                            }
+                            className="min-h-[36px] w-full rounded-md border border-line-strong bg-surface px-2 text-xs text-ink"
+                          >
+                            {DATE_FORMATS.map((fmt) => (
+                              <option key={fmt} value={fmt}>
+                                {fmt}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+
+                      {draft.type === 'normalize_phone' && (
+                        <div>
+                          <label className="mb-1 block text-[11px] font-semibold text-ink-secondary">
+                            {t.editor.countryCodeLabel}
+                          </label>
+                          <input
+                            type="text"
+                            value={draft.countryCode || ''}
+                            placeholder="+966"
+                            onChange={(e) =>
+                              setDraft({ ...draft, countryCode: e.target.value })
+                            }
+                            className="min-h-[36px] w-full rounded-md border border-line-strong bg-surface px-2.5 text-xs text-ink"
+                          />
+                        </div>
+                      )}
+
+                      {draft.type === 'fill_missing' && (
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="mb-1 block text-[11px] font-semibold text-ink-secondary">
+                              {t.editor.strategyLabel}
+                            </label>
+                            <select
+                              value={draft.strategy || 'value'}
+                              onChange={(e) =>
+                                setDraft({
+                                  ...draft,
+                                  strategy: e.target.value as 'value' | 'drop_row',
+                                })
+                              }
+                              className="min-h-[36px] w-full rounded-md border border-line-strong bg-surface px-2 text-xs text-ink"
+                            >
+                              <option value="value">{t.editor.strategyValue}</option>
+                              <option value="drop_row">{t.editor.strategyDropRow}</option>
+                            </select>
+                          </div>
+                          {(draft.strategy || 'value') === 'value' && (
+                            <div>
+                              <label className="mb-1 block text-[11px] font-semibold text-ink-secondary">
+                                {t.editor.valueLabel}
+                              </label>
+                              <input
+                                type="text"
+                                value={String(draft.value ?? '')}
+                                onChange={(e) =>
+                                  setDraft({ ...draft, value: e.target.value })
+                                }
+                                className="min-h-[36px] w-full rounded-md border border-line-strong bg-surface px-2.5 text-xs text-ink"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {draft.type === 'split_column' && (
+                        <div className="grid gap-2">
+                          <div>
+                            <label className="mb-1 block text-[11px] font-semibold text-ink-secondary">
+                              {t.editor.delimiterLabel}
+                            </label>
+                            <input
+                              type="text"
+                              value={draft.delimiter || ''}
+                              onChange={(e) =>
+                                setDraft({ ...draft, delimiter: e.target.value })
+                              }
+                              className="min-h-[36px] w-full rounded-md border border-line-strong bg-surface px-2.5 text-xs text-ink"
+                            />
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-[11px] font-semibold text-ink-secondary">
+                              {t.editor.newColumnsLabel}
+                            </label>
+                            <input
+                              type="text"
+                              value={(draft.newColumns || []).join(', ')}
+                              onChange={(e) =>
+                                setDraft({
+                                  ...draft,
+                                  newColumns: e.target.value
+                                    .split(',')
+                                    .map((s) => s.trim())
+                                    .filter(Boolean),
+                                })
+                              }
+                              className="min-h-[36px] w-full rounded-md border border-line-strong bg-surface px-2.5 text-xs text-ink"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {draft.type === 'merge_columns' && (
+                        <div className="grid gap-2">
+                          <div>
+                            <label className="mb-1 block text-[11px] font-semibold text-ink-secondary">
+                              {t.editor.columnsLabel}
+                            </label>
+                            <input
+                              type="text"
+                              value={(draft.columns || []).join(', ')}
+                              onChange={(e) =>
+                                setDraft({
+                                  ...draft,
+                                  columns: e.target.value
+                                    .split(',')
+                                    .map((s) => s.trim())
+                                    .filter(Boolean),
+                                })
+                              }
+                              className="min-h-[36px] w-full rounded-md border border-line-strong bg-surface px-2.5 text-xs text-ink"
+                            />
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="mb-1 block text-[11px] font-semibold text-ink-secondary">
+                                {t.editor.delimiterLabel}
+                              </label>
+                              <input
+                                type="text"
+                                value={draft.delimiter ?? ' '}
+                                onChange={(e) =>
+                                  setDraft({ ...draft, delimiter: e.target.value })
+                                }
+                                className="min-h-[36px] w-full rounded-md border border-line-strong bg-surface px-2.5 text-xs text-ink"
+                              />
+                            </div>
+                            <div>
+                              <label className="mb-1 block text-[11px] font-semibold text-ink-secondary">
+                                {t.editor.newColumnLabel}
+                              </label>
+                              <input
+                                type="text"
+                                value={draft.newColumn || ''}
+                                onChange={(e) =>
+                                  setDraft({ ...draft, newColumn: e.target.value })
+                                }
+                                className="min-h-[36px] w-full rounded-md border border-line-strong bg-surface px-2.5 text-xs text-ink"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {draft.type === 'computed_column' && (
+                        <div className="grid gap-2">
+                          <div>
+                            <label className="mb-1 block text-[11px] font-semibold text-ink-secondary">
+                              {t.editor.newColumnLabel}
+                            </label>
+                            <input
+                              type="text"
+                              value={draft.newColumn || ''}
+                              onChange={(e) =>
+                                setDraft({ ...draft, newColumn: e.target.value })
+                              }
+                              className="min-h-[36px] w-full rounded-md border border-line-strong bg-surface px-2.5 text-xs text-ink"
+                            />
+                          </div>
+                          <div className="grid grid-cols-3 gap-2">
+                            <div className="col-span-2">
+                              <label className="mb-1 block text-[11px] font-semibold text-ink-secondary">
+                                {t.editor.leftColumnLabel}
+                              </label>
+                              <select
+                                value={draft.leftColumn || ''}
+                                onChange={(e) =>
+                                  setDraft({ ...draft, leftColumn: e.target.value })
+                                }
+                                className="min-h-[36px] w-full rounded-md border border-line-strong bg-surface px-2 text-xs text-ink"
+                              >
+                                {availableColumns.map((col) => (
+                                  <option key={col} value={col}>
+                                    {col}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                            <div>
+                              <label className="mb-1 block text-[11px] font-semibold text-ink-secondary">
+                                {t.editor.operatorLabel}
+                              </label>
+                              <select
+                                value={draft.operator || '+'}
+                                onChange={(e) =>
+                                  setDraft({
+                                    ...draft,
+                                    operator: e.target.value as ArithmeticOperator,
+                                  })
+                                }
+                                className="min-h-[36px] w-full rounded-md border border-line-strong bg-surface px-2 text-xs text-ink"
+                              >
+                                {ARITHMETIC_OPERATORS.map((oper) => (
+                                  <option key={oper} value={oper}>
+                                    {oper}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="mb-1 block text-[11px] font-semibold text-ink-secondary">
+                                {t.editor.rightColumnLabel}
+                              </label>
+                              <select
+                                value={draft.rightColumn || ''}
+                                onChange={(e) =>
+                                  setDraft({
+                                    ...draft,
+                                    rightColumn: e.target.value || undefined,
+                                  })
+                                }
+                                className="min-h-[36px] w-full rounded-md border border-line-strong bg-surface px-2 text-xs text-ink"
+                              >
+                                <option value="">—</option>
+                                {availableColumns.map((col) => (
+                                  <option key={col} value={col}>
+                                    {col}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                            <div>
+                              <label className="mb-1 block text-[11px] font-semibold text-ink-secondary">
+                                {t.editor.rightValueLabel}
+                              </label>
+                              <input
+                                type="number"
+                                step="any"
+                                value={draft.rightValue ?? ''}
+                                onChange={(e) =>
+                                  setDraft({
+                                    ...draft,
+                                    rightValue:
+                                      e.target.value === ''
+                                        ? undefined
+                                        : Number(e.target.value),
+                                  })
+                                }
+                                className="min-h-[36px] w-full rounded-md border border-line-strong bg-surface px-2.5 text-xs text-ink"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {draft.type === 'fuzzy_deduplicate' && (
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="mb-1 block text-[11px] font-semibold text-ink-secondary">
+                              {t.editor.keepLabel}
+                            </label>
+                            <select
+                              value={draft.keep || 'first'}
+                              onChange={(e) =>
+                                setDraft({
+                                  ...draft,
+                                  keep: e.target.value as 'first' | 'last',
+                                })
+                              }
+                              className="min-h-[36px] w-full rounded-md border border-line-strong bg-surface px-2 text-xs text-ink"
+                            >
+                              <option value="first">{t.editor.keepFirst}</option>
+                              <option value="last">{t.editor.keepLast}</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-[11px] font-semibold text-ink-secondary">
+                              {t.editor.thresholdLabel}
+                            </label>
+                            <input
+                              type="number"
+                              min="0.1"
+                              max="1"
+                              step="0.05"
+                              value={draft.threshold ?? 0.85}
+                              onChange={(e) =>
+                                setDraft({
+                                  ...draft,
+                                  threshold: Number(e.target.value),
+                                })
+                              }
+                              className="min-h-[36px] w-full rounded-md border border-line-strong bg-surface px-2.5 text-xs text-ink"
+                            />
+                          </div>
                         </div>
                       )}
 

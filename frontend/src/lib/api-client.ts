@@ -1,5 +1,6 @@
 import {
   CreateTemplatePayload,
+  ExportFormat,
   InterpretResponse,
   OperationStep,
   PreviewResult,
@@ -67,10 +68,17 @@ async function requestJson<T>(
   return (await response.json()) as T;
 }
 
-export async function uploadCsv(file: File): Promise<UploadSessionResponse> {
+export async function uploadCsv(
+  file: File,
+  sheetName?: string,
+): Promise<UploadSessionResponse> {
   const formData = new FormData();
   formData.append('file', file);
-  return requestJson<UploadSessionResponse>('/sessions/upload', {
+  if (sheetName) {
+    formData.append('sheetName', sheetName);
+  }
+  const query = sheetName ? `?sheetName=${encodeURIComponent(sheetName)}` : '';
+  return requestJson<UploadSessionResponse>(`/sessions/upload${query}`, {
     method: 'POST',
     body: formData,
   });
@@ -116,8 +124,12 @@ export async function previewPlan(
 export async function exportCsv(
   sessionId: string,
   confirmEmpty = false,
+  format: ExportFormat = 'csv',
 ): Promise<{ blob: Blob; fileName: string }> {
-  const query = confirmEmpty ? '?confirmEmpty=true' : '';
+  const params = new URLSearchParams();
+  if (confirmEmpty) params.set('confirmEmpty', 'true');
+  if (format && format !== 'csv') params.set('format', format);
+  const query = params.toString() ? `?${params.toString()}` : '';
   let response: Response;
   try {
     response = await fetch(
@@ -138,7 +150,7 @@ export async function exportCsv(
   const blob = await response.blob();
   const disposition = response.headers.get('Content-Disposition') || '';
   const match = disposition.match(/filename="?([^";]+)"?/i);
-  const fileName = match?.[1] || 'sheetflow-export.csv';
+  const fileName = match?.[1] || `sheetflow-export.${format}`;
   return { blob, fileName };
 }
 

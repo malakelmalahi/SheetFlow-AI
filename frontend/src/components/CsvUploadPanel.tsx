@@ -68,7 +68,7 @@ export function CsvUploadPanel({
       <input
         ref={inputRef}
         type="file"
-        accept=".csv,text/csv"
+        accept=".csv,.xlsx,.json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/json"
         className="sr-only"
         onChange={(e) => {
           handleFiles(e.target.files);

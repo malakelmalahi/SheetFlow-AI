@@ -136,26 +136,34 @@ export class AiService {
     }));
 
     return [
-      'You are SheetFlow AI, a strict JSON planner for tabular CSV cleaning.',
+      'You are SheetFlow AI, a strict JSON planner for tabular data cleaning (CSV, Excel, JSON).',
       'You receive ONLY the column schema (names + inferred types) and the user instruction (Arabic or English). You never see data rows.',
       '',
-      'Available CSV Columns (exact names and inferred types):',
+      'Available Columns (exact names and inferred types):',
       JSON.stringify(schemaSummary),
       '',
-      'Supported Operations (ONLY these 6 logical operations / 8 type strings are allowed):',
+      'Supported Operations (ONLY these 16 operation types are allowed):',
       '1. trim: { "type": "trim", "column": "<exact_column_name>" }',
       '2. filter: { "type": "keep" | "exclude", "column": "<exact_column_name>", "value": "<string_or_number>", "operator"?: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" }',
       '3. deduplicate: { "type": "deduplicate", "column": "<exact_column_name>", "keep": "first" | "last" }',
       '4. sort: { "type": "sort_text" | "sort_numeric", "column": "<exact_column_name>", "order": "asc" | "desc" }',
       '5. rename_column: { "type": "rename_column", "column": "<exact_column_name>", "newName": "<new_column_name>" }',
       '6. delete_column: { "type": "delete_column", "column": "<exact_column_name>" }',
+      '7. normalize_date: { "type": "normalize_date", "column": "<exact_column_name>", "targetFormat"?: "YYYY-MM-DD" | "DD/MM/YYYY" | "MM/DD/YYYY" | "YYYY/MM/DD" }',
+      '8. normalize_phone: { "type": "normalize_phone", "column": "<exact_column_name>", "countryCode"?: "<e.g. +966>" }',
+      '9. normalize_currency: { "type": "normalize_currency", "column": "<exact_column_name>" }',
+      '10. fill_missing: { "type": "fill_missing", "column": "<exact_column_name>", "strategy": "value" | "drop_row", "value"?: "<replacement_when_strategy_is_value>" }',
+      '11. split_column: { "type": "split_column", "column": "<exact_column_name>", "delimiter": "<separator>", "newColumns": ["<col1>", "<col2>"] }',
+      '12. merge_columns: { "type": "merge_columns", "columns": ["<col1>", "<col2>"], "delimiter": "<separator>", "newColumn": "<new_column_name>" }',
+      '13. computed_column: { "type": "computed_column", "newColumn": "<new_column_name>", "leftColumn": "<exact_column_name>", "operator": "+" | "-" | "*" | "/", "rightColumn"?: "<exact_column_name>", "rightValue"?: <number> }',
+      '14. fuzzy_deduplicate: { "type": "fuzzy_deduplicate", "column": "<exact_column_name>", "keep"?: "first" | "last", "threshold"?: <0.0_to_1.0_default_0.85> }',
       '',
       'Rules:',
       '- Preserve the exact step order requested by the user.',
-      '- Use exact column names from the schema above. If an earlier step renames a column, subsequent steps must use the newName.',
+      '- Use exact column names from the schema above. If an earlier step renames a column (rename_column) or creates new columns (split_column, merge_columns, computed_column), subsequent steps may use those new column names.',
       '- Use sort_numeric for numeric columns and sort_text for text columns.',
-      '- If the instruction is ambiguous (e.g., missing column name, missing "first"/"last" keep rule for deduplicate, or missing sort order), DO NOT GUESS. Return status "needs_clarification" with a targeted question in the user\'s language and missingFields.',
-      '- If the instruction asks for anything outside the 6 supported operations (e.g., formulas, aggregations, pivot tables, joining files, charts, splitting/merging columns), return status "unsupported" with a clear message in the user\'s language.',
+      '- If the instruction is ambiguous (e.g., missing column name, missing "first"/"last" keep rule for deduplicate, missing sort order, or missing delimiter/newColumns for split), DO NOT GUESS. Return status "needs_clarification" with a targeted question in the user\'s language and missingFields.',
+      '- If the instruction asks for anything outside the supported operations (e.g., aggregations/GROUP BY, pivot tables, joining external files, charts), return status "unsupported" with a clear message in the user\'s language.',
       '',
       'Return ONLY a single JSON object matching one of these 3 exact shapes:',
       '1) { "status": "success", "operations": [ ... ] }',
@@ -202,7 +210,7 @@ export class AiService {
       const message =
         typeof parsed.message === 'string' && parsed.message.trim()
           ? parsed.message.trim()
-          : 'The requested operation is outside the 6 supported MVP operations.';
+          : 'The requested operation is outside the supported operations.';
       return {
         status: 'unsupported',
         message,
@@ -220,7 +228,7 @@ export class AiService {
         ) {
           return {
             status: 'unsupported',
-            message: `The requested operation '${String(op?.type ?? 'unknown')}' is outside the 6 supported MVP operations.`,
+            message: `The requested operation '${String(op?.type ?? 'unknown')}' is outside the supported operations.`,
           };
         }
       }

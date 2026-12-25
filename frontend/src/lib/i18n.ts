@@ -61,6 +61,7 @@ export interface Translations {
     typeNumber: string;
     sampleTitle: string;
     replaceFile: string;
+    sheetLabel: string;
   };
   instruction: {
     title: string;
@@ -109,6 +110,19 @@ export interface Translations {
     orderAsc: string;
     orderDesc: string;
     newNameLabel: string;
+    targetFormatLabel: string;
+    countryCodeLabel: string;
+    strategyLabel: string;
+    strategyValue: string;
+    strategyDropRow: string;
+    delimiterLabel: string;
+    newColumnLabel: string;
+    newColumnsLabel: string;
+    columnsLabel: string;
+    leftColumnLabel: string;
+    rightColumnLabel: string;
+    rightValueLabel: string;
+    thresholdLabel: string;
     recalculating: string;
     operations: Record<string, string>;
     operators: Record<string, string>;
@@ -162,6 +176,7 @@ export interface Translations {
   exportSection: {
     exportBtn: string;
     exportingBtn: string;
+    formatLabel: string;
     blockedHint: string;
     confirmEmptyTitle: string;
     confirmEmptyBody: string;
@@ -227,11 +242,11 @@ export const translations: Record<Locale, Translations> = {
       goUploadBtn: 'الانتقال لصفحة الرفع',
     },
     upload: {
-      title: '1. رفع ملف CSV',
-      subtitle: 'ارفع ملفاً واحداً بصيغة CSV (بحد أقصى 5 ميجابايت). تبقى النسخة الأصلية محفوظة دون تعديل.',
-      dropzoneTitle: 'اسحب ملف CSV وأفلته هنا، أو اختر ملفاً من جهازك',
+      title: '1. رفع ملف البيانات',
+      subtitle: 'ارفع ملفاً بصيغة CSV أو Excel (.xlsx) أو JSON (بحد أقصى 5 ميجابايت). تبقى النسخة الأصلية محفوظة دون تعديل.',
+      dropzoneTitle: 'اسحب ملف CSV أو Excel أو JSON وأفلته هنا، أو اختر ملفاً من جهازك',
       dropzoneHint: 'يتم الحفاظ على الأصفار البادئة في المعرّفات كنص تلقائياً.',
-      chooseFile: 'اختيار ملف CSV',
+      chooseFile: 'اختيار ملف',
       uploading: 'جاري قراءة الملف وفحص الأعمدة...',
       fileSummary: 'الملف النشط',
       rowsLabel: 'إجمالي الصفوف',
@@ -240,6 +255,7 @@ export const translations: Record<Locale, Translations> = {
       typeNumber: 'رقم',
       sampleTitle: 'عينة من البيانات الأصلية',
       replaceFile: 'رفع ملف آخر',
+      sheetLabel: 'ورقة العمل',
     },
     instruction: {
       title: '2. كتابة التعليمات بالذكاء الاصطناعي',
@@ -290,6 +306,19 @@ export const translations: Record<Locale, Translations> = {
       orderAsc: 'تصاعدي (asc)',
       orderDesc: 'تنازلي (desc)',
       newNameLabel: 'الاسم الجديد للعمود',
+      targetFormatLabel: 'صيغة التاريخ المستهدفة',
+      countryCodeLabel: 'رمز الدولة (اختياري)',
+      strategyLabel: 'استراتيجية المعالجة',
+      strategyValue: 'تعبئة بقيمة محددة',
+      strategyDropRow: 'حذف الصف الفارغ',
+      delimiterLabel: 'الفاصل',
+      newColumnLabel: 'اسم العمود الجديد',
+      newColumnsLabel: 'أسماء الأعمدة الجديدة (مفصولة بفاصلة)',
+      columnsLabel: 'الأعمدة المراد دمجها (مفصولة بفاصلة)',
+      leftColumnLabel: 'العمود الأيسر',
+      rightColumnLabel: 'العمود الأيمن (أو اتركه فارغاً لقيمة ثابتة)',
+      rightValueLabel: 'القيمة الثابتة اليمنى',
+      thresholdLabel: 'نسبة التشابه (0.1 - 1.0)',
       recalculating: 'جاري إعادة حساب المعاينة...',
       operations: {
         trim: 'إزالة المسافات الزائدة',
@@ -300,6 +329,14 @@ export const translations: Record<Locale, Translations> = {
         sort_numeric: 'فرز رقمي',
         rename_column: 'إعادة تسمية عمود',
         delete_column: 'حذف عمود',
+        normalize_date: 'توحيد صيغة التاريخ',
+        normalize_phone: 'توحيد أرقام الهاتف',
+        normalize_currency: 'توحيد العملات والأرقام',
+        fill_missing: 'معالجة القيم المفقودة',
+        split_column: 'تقسيم عمود',
+        merge_columns: 'دمج أعمدة',
+        computed_column: 'عمود محسوب',
+        fuzzy_deduplicate: 'حذف التكرار الضبابي',
       },
       operators: {
         eq: 'يساوي (=)',
@@ -358,8 +395,9 @@ export const translations: Record<Locale, Translations> = {
       applyWithMappingBtn: 'تطبيق بالربط المحدد',
     },
     exportSection: {
-      exportBtn: '5. تصدير ملف CSV مستقل',
+      exportBtn: '5. تصدير الملف',
       exportingBtn: 'جاري تجهيز الملف...',
+      formatLabel: 'صيغة التصدير',
       blockedHint: 'التصدير معطّل حتى يتم حل خطأ الخطة الموضح أعلاه.',
       confirmEmptyTitle: 'تأكيد تصدير ملف بدون صفوف',
       confirmEmptyBody:
@@ -371,6 +409,9 @@ export const translations: Record<Locale, Translations> = {
       EMPTY_FILE: 'الملف فارغ أو لا يحتوي على صفوف بيانات صالحة.',
       DUPLICATE_HEADERS: 'يوجد أسماء أعمدة مكررة في الملف. يجب أن يكون لكل عمود اسم فريد.',
       UNREADABLE_CSV: 'تعذّر قراءة ملف CSV. تأكد من سلامة التنسيق والترميز (UTF-8).',
+      UNREADABLE_FILE: 'تعذّر قراءة الملف. تأكد من سلامة التنسيق.',
+      UNSUPPORTED_FILE_FORMAT: 'صيغة الملف غير مدعومة. الصيغ المدعومة هي CSV و XLSX و JSON.',
+      SHEET_NOT_FOUND: 'ورقة العمل المحددة غير موجودة في ملف Excel.',
       FILE_TOO_LARGE: 'حجم الملف يتجاوز الحد المسموح به (5 ميجابايت).',
       LLM_UNAVAILABLE: 'خدمة الذكاء الاصطناعي غير متاحة حالياً. ملفك ما زال محفوظاً في الجلسة.',
       TEMPLATE_NAME_EXISTS: 'يوجد قالب محفوظ بهذا الاسم بالفعل. اختر اسماً آخر.',
@@ -432,12 +473,12 @@ export const translations: Record<Locale, Translations> = {
       goUploadBtn: 'Go to Upload Stage',
     },
     upload: {
-      title: '1. Upload CSV File',
-      subtitle: 'Upload a single CSV file (max 5 MB). Your original dataset is never mutated.',
-      dropzoneTitle: 'Drag and drop your CSV file here, or browse from your device',
+      title: '1. Upload Data File',
+      subtitle: 'Upload a CSV, Excel (.xlsx), or JSON file (max 5 MB). Your original dataset is never mutated.',
+      dropzoneTitle: 'Drag and drop your CSV, Excel, or JSON file here, or browse from your device',
       dropzoneHint: 'Leading zeros in ID columns are automatically preserved as text.',
-      chooseFile: 'Choose CSV File',
-      uploading: 'Parsing CSV and inferring column types...',
+      chooseFile: 'Choose File',
+      uploading: 'Parsing file and inferring column types...',
       fileSummary: 'Active File',
       rowsLabel: 'Total Rows',
       columnsLabel: 'Detected Columns',
@@ -445,6 +486,7 @@ export const translations: Record<Locale, Translations> = {
       typeNumber: 'number',
       sampleTitle: 'Original Data Sample',
       replaceFile: 'Upload Different File',
+      sheetLabel: 'Sheet',
     },
     instruction: {
       title: '2. Natural Language Instructions',
@@ -495,6 +537,19 @@ export const translations: Record<Locale, Translations> = {
       orderAsc: 'Ascending (asc)',
       orderDesc: 'Descending (desc)',
       newNameLabel: 'New column name',
+      targetFormatLabel: 'Target date format',
+      countryCodeLabel: 'Country code (optional)',
+      strategyLabel: 'Missing value strategy',
+      strategyValue: 'Fill with value',
+      strategyDropRow: 'Drop empty row',
+      delimiterLabel: 'Delimiter',
+      newColumnLabel: 'New column name',
+      newColumnsLabel: 'New columns (comma-separated)',
+      columnsLabel: 'Columns to merge (comma-separated)',
+      leftColumnLabel: 'Left column',
+      rightColumnLabel: 'Right column (optional)',
+      rightValueLabel: 'Right constant value',
+      thresholdLabel: 'Similarity threshold (0.1 - 1.0)',
       recalculating: 'Recalculating preview...',
       operations: {
         trim: 'Trim Whitespace',
@@ -505,6 +560,14 @@ export const translations: Record<Locale, Translations> = {
         sort_numeric: 'Sort Numeric',
         rename_column: 'Rename Column',
         delete_column: 'Delete Column',
+        normalize_date: 'Normalize Date',
+        normalize_phone: 'Normalize Phone',
+        normalize_currency: 'Normalize Currency',
+        fill_missing: 'Fill Missing Values',
+        split_column: 'Split Column',
+        merge_columns: 'Merge Columns',
+        computed_column: 'Computed Column',
+        fuzzy_deduplicate: 'Fuzzy Deduplicate',
       },
       operators: {
         eq: 'Equals (=)',
@@ -563,8 +626,9 @@ export const translations: Record<Locale, Translations> = {
       applyWithMappingBtn: 'Apply with Mapping',
     },
     exportSection: {
-      exportBtn: '5. Export Independent CSV',
+      exportBtn: '5. Export File',
       exportingBtn: 'Preparing download...',
+      formatLabel: 'Export format',
       blockedHint: 'Export is disabled until the plan error above is resolved.',
       confirmEmptyTitle: 'Confirm Headers-Only CSV Export',
       confirmEmptyBody:
@@ -573,11 +637,14 @@ export const translations: Record<Locale, Translations> = {
       cancelBtn: 'Cancel',
     },
     errors: {
-      EMPTY_FILE: 'The uploaded CSV file is empty or has no data rows.',
+      EMPTY_FILE: 'The uploaded file is empty or has no data rows.',
       DUPLICATE_HEADERS: 'Duplicate column headers detected. Every column header must be unique.',
       UNREADABLE_CSV: 'Unable to parse CSV file. Check formatting and UTF-8 encoding.',
-      FILE_TOO_LARGE: 'File size exceeds the 5 MB MVP limit.',
-      LLM_UNAVAILABLE: 'AI service is currently unavailable. Your CSV remains intact in the session.',
+      UNREADABLE_FILE: 'Unable to parse the uploaded file. Check formatting.',
+      UNSUPPORTED_FILE_FORMAT: 'Unsupported file format. Supported formats are .csv, .xlsx, and .json.',
+      SHEET_NOT_FOUND: 'The selected worksheet was not found in the Excel workbook.',
+      FILE_TOO_LARGE: 'File size exceeds the 5 MB limit.',
+      LLM_UNAVAILABLE: 'AI service is currently unavailable. Your file remains intact in the session.',
       TEMPLATE_NAME_EXISTS: 'A template with this name already exists. Please choose another name.',
       NETWORK_ERROR: 'Unable to connect to the backend server on port 3001.',
     },

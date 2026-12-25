@@ -1,11 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import { OperationHandler } from './operation.interface';
-import { TrimOperation } from './trim.operation';
-import { FilterOperation } from './filter.operation';
+import { ComputedColumnOperation } from './computed-column.operation';
 import { DeduplicateOperation } from './deduplicate.operation';
-import { SortOperation } from './sort.operation';
-import { RenameColumnOperation } from './rename-column.operation';
 import { DeleteColumnOperation } from './delete-column.operation';
+import { FillMissingOperation } from './fill-missing.operation';
+import { FilterOperation } from './filter.operation';
+import { FuzzyDeduplicateOperation } from './fuzzy-deduplicate.operation';
+import { NormalizeContactOperation } from './normalize-contact.operation';
+import { NormalizeDateOperation } from './normalize-date.operation';
+import { OperationHandler } from './operation.interface';
+import { RenameColumnOperation } from './rename-column.operation';
+import { SortOperation } from './sort.operation';
+import { SplitMergeOperation } from './split-merge.operation';
+import { TrimOperation } from './trim.operation';
 
 @Injectable()
 export class OperationRegistry {
@@ -18,6 +24,12 @@ export class OperationRegistry {
     sortOp: SortOperation,
     renameOp: RenameColumnOperation,
     deleteOp: DeleteColumnOperation,
+    normalizeDateOp: NormalizeDateOperation,
+    normalizeContactOp: NormalizeContactOperation,
+    fillMissingOp: FillMissingOperation,
+    splitMergeOp: SplitMergeOperation,
+    computedColumnOp: ComputedColumnOperation,
+    fuzzyDeduplicateOp: FuzzyDeduplicateOperation,
   ) {
     this.register(trimOp);
     this.register(filterOp);
@@ -25,6 +37,12 @@ export class OperationRegistry {
     this.register(sortOp);
     this.register(renameOp);
     this.register(deleteOp);
+    this.register(normalizeDateOp);
+    this.register(normalizeContactOp);
+    this.register(fillMissingOp);
+    this.register(splitMergeOp);
+    this.register(computedColumnOp);
+    this.register(fuzzyDeduplicateOp);
   }
 
   register(handler: OperationHandler): void {

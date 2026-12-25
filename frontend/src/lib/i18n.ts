@@ -1,0 +1,454 @@
+import { Locale, SheetFlowApiErrorPayload } from './types';
+
+export interface Translations {
+  appTitle: string;
+  appSubtitle: string;
+  privacyBadge: string;
+  newSession: string;
+  langToggleLabel: string;
+  stepsNav: [string, string, string, string, string];
+  upload: {
+    title: string;
+    subtitle: string;
+    dropzoneTitle: string;
+    dropzoneHint: string;
+    chooseFile: string;
+    uploading: string;
+    fileSummary: string;
+    rowsLabel: string;
+    columnsLabel: string;
+    typeText: string;
+    typeNumber: string;
+    sampleTitle: string;
+    replaceFile: string;
+  };
+  instruction: {
+    title: string;
+    subtitle: string;
+    placeholder: string;
+    generateBtn: string;
+    generatingBtn: string;
+    clarificationTitle: string;
+    clarificationHint: string;
+    unsupportedTitle: string;
+    outageTitle: string;
+    outageBody: string;
+    retryBtn: string;
+    useTemplateBtn: string;
+    orDivider: string;
+  };
+  editor: {
+    title: string;
+    subtitle: string;
+    emptyState: string;
+    stepLabel: string;
+    enableLabel: string;
+    disableLabel: string;
+    moveUp: string;
+    moveDown: string;
+    editBtn: string;
+    saveEditBtn: string;
+    cancelEditBtn: string;
+    removeBtn: string;
+    remainingRows: string;
+    excludedRows: string;
+    modifiedValues: string;
+    disabledBadge: string;
+    columnLabel: string;
+    valueLabel: string;
+    operatorLabel: string;
+    keepLabel: string;
+    keepFirst: string;
+    keepLast: string;
+    orderLabel: string;
+    orderAsc: string;
+    orderDesc: string;
+    newNameLabel: string;
+    recalculating: string;
+    operations: Record<string, string>;
+    operators: Record<string, string>;
+  };
+  preview: {
+    title: string;
+    subtitle: string;
+    beforeTab: string;
+    afterTab: string;
+    sideBySide: string;
+    originalRows: string;
+    finalRows: string;
+    showingSample: string;
+    emptyResultTitle: string;
+    emptyResultBody: string;
+    noPreviewYet: string;
+    errorBannerTitle: string;
+    stepPrefix: string;
+    columnPrefix: string;
+    offendingValuesLabel: string;
+    rowPrefix: string;
+  };
+  templates: {
+    title: string;
+    subtitle: string;
+    saveBtn: string;
+    refreshBtn: string;
+    emptyList: string;
+    applyBtn: string;
+    applyingBtn: string;
+    requiredCols: string;
+    stepsCount: string;
+    saveModalTitle: string;
+    saveModalDesc: string;
+    templateNameLabel: string;
+    templateNamePlaceholder: string;
+    confirmSaveBtn: string;
+    cancelBtn: string;
+    savedSuccess: string;
+    mappingModalTitle: string;
+    mappingModalDesc: string;
+    missingColumnLabel: string;
+    selectReplacementPlaceholder: string;
+    applyWithMappingBtn: string;
+  };
+  exportSection: {
+    exportBtn: string;
+    exportingBtn: string;
+    blockedHint: string;
+    confirmEmptyTitle: string;
+    confirmEmptyBody: string;
+    confirmEmptyBtn: string;
+    cancelBtn: string;
+  };
+  errors: Record<string, string>;
+}
+
+export const translations: Record<Locale, Translations> = {
+  ar: {
+    appTitle: 'SheetFlow AI',
+    appSubtitle: 'تنظيف ملفات CSV بدقة حتمية وخصوصية تامة للبيانات',
+    privacyBadge: '0% من صفوف البيانات يُرسل للذكاء الاصطناعي',
+    newSession: 'جلسة جديدة',
+    langToggleLabel: 'English',
+    stepsNav: [
+      '1. رفع CSV',
+      '2. التعليمات أو القالب',
+      '3. تعديل الخطوات',
+      '4. مقارنة النتائج',
+      '5. التصدير والحفظ',
+    ],
+    upload: {
+      title: '1. رفع ملف CSV',
+      subtitle: 'ارفع ملفاً واحداً بصيغة CSV (بحد أقصى 5 ميجابايت). تبقى النسخة الأصلية محفوظة دون تعديل.',
+      dropzoneTitle: 'اسحب ملف CSV وأفلته هنا، أو اختر ملفاً من جهازك',
+      dropzoneHint: 'يتم الحفاظ على الأصفار البادئة في المعرّفات كنص تلقائياً.',
+      chooseFile: 'اختيار ملف CSV',
+      uploading: 'جاري قراءة الملف وفحص الأعمدة...',
+      fileSummary: 'الملف النشط',
+      rowsLabel: 'إجمالي الصفوف',
+      columnsLabel: 'الأعمدة المكتشفة',
+      typeText: 'نص',
+      typeNumber: 'رقم',
+      sampleTitle: 'عينة من البيانات الأصلية',
+      replaceFile: 'رفع ملف آخر',
+    },
+    instruction: {
+      title: '2. كتابة التعليمات بالذكاء الاصطناعي',
+      subtitle: 'اكتب ما تريد تنفيذه بالعربية أو الإنجليزية. يُرسل اسم العمود ونوعه فقط بدون أي صفوف.',
+      placeholder:
+        'مثال: استبعد الطلبات الملغاة، ثم احذف التكرار حسب رقم الطلب مع إبقاء أول ظهور، ورتّب المبلغ من الأكبر إلى الأصغر.',
+      generateBtn: 'توليد الخطوات',
+      generatingBtn: 'جاري تحليل التعليمات...',
+      clarificationTitle: 'توضيح مطلوب قبل بناء الخطة',
+      clarificationHint: 'أضف التفاصيل المطلوبة في مربع التعليمات أعلاه ثم أعد المحاولة.',
+      unsupportedTitle: 'عملية خارج النطاق المدعوم',
+      outageTitle: 'خدمة الذكاء الاصطناعي غير متاحة مؤقتاً',
+      outageBody:
+        'ملف الـ CSV الخاص بك ما زال محفوظاً بأمان في الجلسة. يمكنك إعادة المحاولة أو تطبيق قالب محفوظ بدون ذكاء اصطناعي.',
+      retryBtn: 'إعادة المحاولة',
+      useTemplateBtn: 'الانتقال إلى القوالب المحفوظة',
+      orDivider: 'أو اختر قالباً محفوظاً أدناه للتنفيذ الفوري بدون ذكاء اصطناعي',
+    },
+    editor: {
+      title: '3. محرر الخطوات والترتيب',
+      subtitle: 'عطّل، عدّل، أو أعد ترتيب الخطوات — يتم إعادة الحساب فوراً من البيانات الأصلية.',
+      emptyState: 'لم يتم توليد خطوات بعد. اكتب تعليمة أو طبّق قالباً محفوظاً.',
+      stepLabel: 'خطوة',
+      enableLabel: 'تفعيل',
+      disableLabel: 'تعطيل',
+      moveUp: 'تحريك لأعلى',
+      moveDown: 'تحريك لأسفل',
+      editBtn: 'تعديل',
+      saveEditBtn: 'حفظ',
+      cancelEditBtn: 'إلغاء',
+      removeBtn: 'حذف الخطوة',
+      remainingRows: 'الصفوف المتبقية',
+      excludedRows: 'المستبعدة',
+      modifiedValues: 'قيم معدّلة',
+      disabledBadge: 'معطّلة',
+      columnLabel: 'العمود',
+      valueLabel: 'القيمة',
+      operatorLabel: 'المعامل',
+      keepLabel: 'الاحتفاظ بـ',
+      keepFirst: 'أول ظهور (first)',
+      keepLast: 'آخر ظهور (last)',
+      orderLabel: 'الترتيب',
+      orderAsc: 'تصاعدي (asc)',
+      orderDesc: 'تنازلي (desc)',
+      newNameLabel: 'الاسم الجديد للعمود',
+      recalculating: 'جاري إعادة حساب المعاينة...',
+      operations: {
+        trim: 'إزالة المسافات الزائدة',
+        keep: 'الإبقاء على الصفوف المطابقة',
+        exclude: 'استبعاد الصفوف المطابقة',
+        deduplicate: 'حذف التكرار',
+        sort_text: 'فرز نصي',
+        sort_numeric: 'فرز رقمي',
+        rename_column: 'إعادة تسمية عمود',
+        delete_column: 'حذف عمود',
+      },
+      operators: {
+        eq: 'يساوي (=)',
+        neq: 'لا يساوي (≠)',
+        gt: 'أكبر من (>)',
+        gte: 'أكبر أو يساوي (≥)',
+        lt: 'أصغر من (<)',
+        lte: 'أصغر أو يساوي (≤)',
+      },
+    },
+    preview: {
+      title: '4. مقارنة قبل وبعد التنفيذ',
+      subtitle: 'عاين تأثير الخطوات على البيانات قبل تصدير الملف المستقل.',
+      beforeTab: 'قبل (الأصلي)',
+      afterTab: 'بعد (المعالَج)',
+      sideBySide: 'عرض متجاور',
+      originalRows: 'الأصلي',
+      finalRows: 'النتيجة النهائية',
+      showingSample: 'عرض أول 20 صفاً كحد أقصى',
+      emptyResultTitle: 'تنبيه: تمت تصفية جميع الصفوف (0 صف متبقٍ)',
+      emptyResultBody: 'سيتم طلب تأكيد صريح قبل تصدير ملف CSV يحتوي على العناوين فقط.',
+      noPreviewYet: 'ستظهر مقارنة البيانات هنا بمجرد وجود خطوات فعّالة.',
+      errorBannerTitle: 'تعذّر تنفيذ الخطة — يلزم تصحيح الخطأ قبل التصدير',
+      stepPrefix: 'الخطوة رقم',
+      columnPrefix: 'العمود',
+      offendingValuesLabel: 'قيم غير متوافقة',
+      rowPrefix: 'صف',
+    },
+    templates: {
+      title: 'القوالب المحفوظة (0 استدعاء للذكاء الاصطناعي)',
+      subtitle: 'احفظ خطوات التنظيف لتطبيقها فوراً على الملفات المتكررة.',
+      saveBtn: 'حفظ كقالب',
+      refreshBtn: 'تحديث',
+      emptyList: 'لا توجد قوالب محفوظة بعد.',
+      applyBtn: 'تطبيق القالب',
+      applyingBtn: 'جاري التطبيق...',
+      requiredCols: 'الأعمدة المطلوبة',
+      stepsCount: 'خطوات',
+      saveModalTitle: 'حفظ خطة التنظيف كقالب',
+      saveModalDesc: 'يُحفظ هيكل الخطوات وأسماء الأعمدة فقط في قاعدة البيانات (0% من بيانات الملف).',
+      templateNameLabel: 'اسم القالب',
+      templateNamePlaceholder: 'مثال: تنظيف طلبات المتجر الأسبوعي',
+      confirmSaveBtn: 'حفظ القالب',
+      cancelBtn: 'إلغاء',
+      savedSuccess: 'تم حفظ القالب بنجاح.',
+      mappingModalTitle: 'ربط الأعمدة المطلوبة للجلسة الحالية',
+      mappingModalDesc:
+        'بعض الأعمدة المطلوبة في القالب غير موجودة بنفس الاسم في الملف الحالي. اختر العمود البديل لهذه الجلسة فقط (لن يتغير القالب المحفوظ):',
+      missingColumnLabel: 'العمود المطلوب في القالب',
+      selectReplacementPlaceholder: 'اختر العمود البديل من الملف...',
+      applyWithMappingBtn: 'تطبيق بالربط المحدد',
+    },
+    exportSection: {
+      exportBtn: '5. تصدير ملف CSV مستقل',
+      exportingBtn: 'جاري تجهيز الملف...',
+      blockedHint: 'التصدير معطّل حتى يتم حل خطأ الخطة الموضح أعلاه.',
+      confirmEmptyTitle: 'تأكيد تصدير ملف بدون صفوف',
+      confirmEmptyBody:
+        'أدت خطوات التصفية الحالية إلى إزالة جميع الصفوف (0 صف متبقٍ). هل تريد تصدير ملف CSV يحتوي على أسماء الأعمدة فقط؟',
+      confirmEmptyBtn: 'نعم، صدّر العناوين فقط',
+      cancelBtn: 'تراجع',
+    },
+    errors: {
+      EMPTY_FILE: 'الملف فارغ أو لا يحتوي على صفوف بيانات صالحة.',
+      DUPLICATE_HEADERS: 'يوجد أسماء أعمدة مكررة في الملف. يجب أن يكون لكل عمود اسم فريد.',
+      UNREADABLE_CSV: 'تعذّر قراءة ملف CSV. تأكد من سلامة التنسيق والترميز (UTF-8).',
+      FILE_TOO_LARGE: 'حجم الملف يتجاوز الحد المسموح به (5 ميجابايت).',
+      LLM_UNAVAILABLE: 'خدمة الذكاء الاصطناعي غير متاحة حالياً. ملفك ما زال محفوظاً في الجلسة.',
+      TEMPLATE_NAME_EXISTS: 'يوجد قالب محفوظ بهذا الاسم بالفعل. اختر اسماً آخر.',
+      NETWORK_ERROR: 'تعذّر الاتصال بالخادم. تأكد من تشغيل الباك-إند على المنفذ 3001.',
+    },
+  },
+  en: {
+    appTitle: 'SheetFlow AI',
+    appSubtitle: 'Deterministic CSV cleaning with strict schema-only AI privacy',
+    privacyBadge: '0% of CSV data rows sent to AI',
+    newSession: 'New Session',
+    langToggleLabel: 'العربية',
+    stepsNav: [
+      '1. Upload CSV',
+      '2. Instruct or Template',
+      '3. Edit Steps',
+      '4. Compare Preview',
+      '5. Export & Save',
+    ],
+    upload: {
+      title: '1. Upload CSV File',
+      subtitle: 'Upload a single CSV file (max 5 MB). Your original dataset is never mutated.',
+      dropzoneTitle: 'Drag and drop your CSV file here, or browse from your device',
+      dropzoneHint: 'Leading zeros in ID columns are automatically preserved as text.',
+      chooseFile: 'Choose CSV File',
+      uploading: 'Parsing CSV and inferring column types...',
+      fileSummary: 'Active File',
+      rowsLabel: 'Total Rows',
+      columnsLabel: 'Detected Columns',
+      typeText: 'text',
+      typeNumber: 'number',
+      sampleTitle: 'Original Data Sample',
+      replaceFile: 'Upload Different File',
+    },
+    instruction: {
+      title: '2. Natural Language Instructions',
+      subtitle: 'Describe what to clean in Arabic or English. Only column names and types are sent to the AI.',
+      placeholder:
+        'Example: Exclude cancelled orders, deduplicate by order_id keeping the first occurrence, and sort amount descending.',
+      generateBtn: 'Generate Steps',
+      generatingBtn: 'Interpreting instruction...',
+      clarificationTitle: 'Clarification Needed',
+      clarificationHint: 'Refine your instruction above with the missing details and try again.',
+      unsupportedTitle: 'Unsupported Operation',
+      outageTitle: 'AI Service Temporarily Unavailable',
+      outageBody:
+        'Your uploaded CSV is still safely stored in this session. You can retry or apply a saved template without AI.',
+      retryBtn: 'Retry',
+      useTemplateBtn: 'Go to Saved Templates',
+      orDivider: 'Or apply a saved template below (0 LLM calls)',
+    },
+    editor: {
+      title: '3. Step Editor & Ordering',
+      subtitle: 'Toggle, edit, or reorder steps — preview recalculates immediately from original data.',
+      emptyState: 'No steps yet. Enter an instruction or apply a saved template.',
+      stepLabel: 'Step',
+      enableLabel: 'Enable',
+      disableLabel: 'Disable',
+      moveUp: 'Move Up',
+      moveDown: 'Move Down',
+      editBtn: 'Edit',
+      saveEditBtn: 'Save',
+      cancelEditBtn: 'Cancel',
+      removeBtn: 'Remove Step',
+      remainingRows: 'Remaining',
+      excludedRows: 'Excluded',
+      modifiedValues: 'Modified',
+      disabledBadge: 'Disabled',
+      columnLabel: 'Column',
+      valueLabel: 'Value',
+      operatorLabel: 'Operator',
+      keepLabel: 'Keep',
+      keepFirst: 'First occurrence',
+      keepLast: 'Last occurrence',
+      orderLabel: 'Order',
+      orderAsc: 'Ascending (asc)',
+      orderDesc: 'Descending (desc)',
+      newNameLabel: 'New column name',
+      recalculating: 'Recalculating preview...',
+      operations: {
+        trim: 'Trim Whitespace',
+        keep: 'Keep Matching Rows',
+        exclude: 'Exclude Matching Rows',
+        deduplicate: 'Deduplicate',
+        sort_text: 'Sort Text',
+        sort_numeric: 'Sort Numeric',
+        rename_column: 'Rename Column',
+        delete_column: 'Delete Column',
+      },
+      operators: {
+        eq: 'Equals (=)',
+        neq: 'Not Equals (≠)',
+        gt: 'Greater Than (>)',
+        gte: 'Greater or Equal (≥)',
+        lt: 'Less Than (<)',
+        lte: 'Less or Equal (≤)',
+      },
+    },
+    preview: {
+      title: '4. Before & After Comparison',
+      subtitle: 'Inspect how your steps affect the data before exporting an independent CSV.',
+      beforeTab: 'Before (Original)',
+      afterTab: 'After (Processed)',
+      sideBySide: 'Side-by-Side',
+      originalRows: 'Original',
+      finalRows: 'Final Rows',
+      showingSample: 'Showing up to 20 sample rows',
+      emptyResultTitle: 'Warning: All rows filtered out (0 rows remaining)',
+      emptyResultBody: 'Explicit confirmation will be required before exporting a headers-only CSV.',
+      noPreviewYet: 'Before/After comparison will appear once active steps are evaluated.',
+      errorBannerTitle: 'Plan Validation Error — Fix before exporting',
+      stepPrefix: 'Step',
+      columnPrefix: 'Column',
+      offendingValuesLabel: 'Offending values',
+      rowPrefix: 'Row',
+    },
+    templates: {
+      title: 'Saved Templates (0 LLM Calls)',
+      subtitle: 'Save active steps to reuse deterministically on recurring CSV files.',
+      saveBtn: 'Save as Template',
+      refreshBtn: 'Refresh',
+      emptyList: 'No saved templates yet.',
+      applyBtn: 'Apply Template',
+      applyingBtn: 'Applying...',
+      requiredCols: 'Required columns',
+      stepsCount: 'steps',
+      saveModalTitle: 'Save Cleaning Plan as Template',
+      saveModalDesc: 'Only step definitions and column names are saved in PostgreSQL (0% file data).',
+      templateNameLabel: 'Template Name',
+      templateNamePlaceholder: 'e.g., Weekly Store Orders Cleanup',
+      confirmSaveBtn: 'Save Template',
+      cancelBtn: 'Cancel',
+      savedSuccess: 'Template saved successfully.',
+      mappingModalTitle: 'Session-Only Column Mapping Required',
+      mappingModalDesc:
+        'Some required template columns are missing in the current CSV. Choose replacement columns for this session only (the saved template remains unchanged):',
+      missingColumnLabel: 'Template Column',
+      selectReplacementPlaceholder: 'Select column from uploaded CSV...',
+      applyWithMappingBtn: 'Apply with Mapping',
+    },
+    exportSection: {
+      exportBtn: '5. Export Independent CSV',
+      exportingBtn: 'Preparing download...',
+      blockedHint: 'Export is disabled until the plan error above is resolved.',
+      confirmEmptyTitle: 'Confirm Headers-Only CSV Export',
+      confirmEmptyBody:
+        'The current filters removed all rows (0 rows remaining). Do you want to export a CSV containing headers only?',
+      confirmEmptyBtn: 'Yes, Export Headers Only',
+      cancelBtn: 'Cancel',
+    },
+    errors: {
+      EMPTY_FILE: 'The uploaded CSV file is empty or has no data rows.',
+      DUPLICATE_HEADERS: 'Duplicate column headers detected. Every column header must be unique.',
+      UNREADABLE_CSV: 'Unable to parse CSV file. Check formatting and UTF-8 encoding.',
+      FILE_TOO_LARGE: 'File size exceeds the 5 MB MVP limit.',
+      LLM_UNAVAILABLE: 'AI service is currently unavailable. Your CSV remains intact in the session.',
+      TEMPLATE_NAME_EXISTS: 'A template with this name already exists. Please choose another name.',
+      NETWORK_ERROR: 'Unable to connect to the backend server on port 3001.',
+    },
+  },
+};
+
+export function formatApiError(
+  payload: SheetFlowApiErrorPayload,
+  locale: Locale,
+): string {
+  const t = translations[locale];
+  const baseMessage = t.errors[payload.code] || payload.message;
+  const parts: string[] = [];
+
+  if (typeof payload.stepIndex === 'number') {
+    parts.push(`${t.preview.stepPrefix} ${payload.stepIndex + 1}`);
+  }
+  if (payload.column) {
+    parts.push(`${t.preview.columnPrefix}: "${payload.column}"`);
+  }
+
+  if (parts.length > 0) {
+    return `[${parts.join(' • ')}] ${baseMessage}`;
+  }
+  return baseMessage;
+}
